@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Planning AchkounE</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#1e3a8a;--blue2:#2563eb;--orange:#f97316;--bg:#f4f7fb;
+  --white:#fff;--text:#0f172a;--gray:#64748b;--green:#10b981;
+  --red:#ef4444;--border:#e2e8f0;--shadow:0 4px 20px rgba(30,58,138,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+#app-loader{position:fixed;inset:0;background:white;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#app-loader .logo{font-weight:900;font-size:26px;color:var(--blue);}
+#app-loader .logo span{color:var(--orange);}
+#app-loader .sub{font-size:12px;color:#94a3b8;margin-top:8px;}
+#app-loader .sub-err{font-size:12px;color:var(--red);margin-top:8px;display:none;text-align:center;padding:0 24px;}
+#pin-screen{position:fixed;inset:0;background:linear-gradient(135deg,var(--blue),var(--blue2));z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+#pin-screen.on{display:flex;}
+.pin-logo{font-family:'Poppins',sans-serif;font-weight:900;font-size:28px;color:white;margin-bottom:6px;}
+.pin-logo span{color:#ffd700;}
+.pin-subtitle{font-size:12px;color:rgba(255,255,255,0.7);margin-bottom:32px;}
+.pin-card{background:white;border-radius:20px;padding:24px;width:100%;max-width:320px;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.pin-title{font-size:14px;font-weight:700;color:var(--text);text-align:center;margin-bottom:16px;}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:20px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;background:var(--border);transition:background 0.2s;}
+.pin-dot.filled{background:var(--blue);}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.pin-btn{background:var(--bg);border:none;border-radius:12px;padding:16px;font-family:'Poppins',sans-serif;font-size:18px;font-weight:700;color:var(--text);cursor:pointer;}
+.pin-btn:active{background:var(--blue);color:white;}
+.pin-btn.del{background:#fee2e2;color:var(--red);}
+.pin-btn.del:active{background:var(--red);color:white;}
+.pin-error{color:var(--red);font-size:12px;font-weight:600;text-align:center;margin-top:12px;min-height:18px;}
+header{background:linear-gradient(135deg,var(--blue),var(--blue2));padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(26,86,219,0.3);}
+.logo{display:flex;align-items:center;gap:8px;}
+.logo-ico{background:var(--orange);border-radius:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-txt{color:white;font-size:17px;font-weight:700;}
+.logo-txt span{color:#ffd700;}
+.role-badge{background:rgba(255,255,255,0.2);border-radius:20px;padding:4px 12px;color:white;font-size:11px;font-weight:700;}
+.role-badge.admin{background:rgba(255,215,0,0.3);color:#ffd700;}
+.role-badge.moniteur{background:rgba(255,255,255,0.2);color:white;}
+.role-badge.bureau{background:rgba(16,185,129,0.3);color:#d1fae5;}
+html[dir=rtl] body{font-family:'Tajawal','Poppins',sans-serif;}
+html[dir=rtl] input,html[dir=rtl] select,html[dir=rtl] button,html[dir=rtl] textarea{font-family:'Tajawal','Poppins',sans-serif;}
+html[dir=rtl] .cal-grid,html[dir=rtl] .pin-pad,html[dir=rtl] .pin-dots{direction:ltr;}
+html[dir=rtl] th{text-align:right !important;}
+html[dir=rtl] input[type=tel],html[dir=rtl] input[type=number],html[dir=rtl] input[type=date],html[dir=rtl] input[type=time]{text-align:right;}
+.lang-btn{background:rgba(255,255,255,0.22);border:none;border-radius:20px;padding:4px 12px;color:white;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;}
+#lang-btn-pin{position:absolute;top:16px;inset-inline-end:16px;padding:6px 14px;font-size:12px;}
+#urgent-popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:600;align-items:center;justify-content:center;padding:16px;}
+#urgent-popup.on{display:flex;}
+.urgent-box{background:white;border-radius:18px;padding:18px;width:100%;max-width:380px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.35);}
+.urgent-head{font-size:15px;font-weight:800;color:#b91c1c;margin-bottom:4px;}
+.urgent-sub{font-size:11px;color:var(--gray);margin-bottom:12px;}
+.urgent-item{border:1px solid #fca5a5;background:#fff1f2;border-radius:12px;padding:10px;margin-bottom:8px;}
+.urgent-item-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--text);}
+.urgent-item-top span.d{color:#b91c1c;white-space:nowrap;}
+.urgent-item ul{margin:6px 0 0 16px;font-size:11px;color:#7f1d1d;}
+.main{padding:14px;max-width:600px;margin:0 auto;}
+.cal-card{background:white;border-radius:16px;padding:13px;box-shadow:var(--shadow);margin-bottom:14px;}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-nav-btn{background:var(--bg);border:none;border-radius:8px;padding:7px 13px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;color:var(--gray);cursor:pointer;}
+.cal-month{font-size:13px;font-weight:800;color:var(--blue);}
+.cal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px;}
+.cal-day{border-radius:10px;padding:6px 3px;text-align:center;cursor:pointer;background:var(--bg);}
+.cal-day.today{background:white;border:2px solid var(--blue);}
+.cal-day.selected{background:var(--blue);}
+.cal-day-name{font-size:9px;font-weight:600;color:var(--gray);}
+.cal-day.selected .cal-day-name{color:rgba(255,255,255,0.8);}
+.cal-day.today .cal-day-name{color:var(--gray);}
+.cal-day-num{font-size:14px;font-weight:800;color:var(--text);}
+.cal-day.selected .cal-day-num{color:white;}
+.cal-day.today .cal-day-num{color:var(--blue);}
+.cal-day-dot{height:14px;display:flex;align-items:center;justify-content:center;}
+.cal-day-dot span{background:var(--blue);color:white;border-radius:10px;font-size:9px;font-weight:700;padding:1px 5px;}
+.cal-day.selected .cal-day-dot span{background:white;color:var(--blue);}
+.cal-date-lbl{font-size:13px;font-weight:800;color:var(--blue);}
+.cal-actions{display:flex;justify-content:space-between;align-items:center;}
+.vcard{background:white;border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:14px;}
+.vcard-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.vcard-ico{background:var(--bg);border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.vcard-count{font-size:11px;color:var(--gray);font-weight:600;margin-left:4px;}
+.seance-item{background:var(--bg);border-radius:10px;padding:11px 12px;margin-bottom:7px;border-left:3px solid var(--blue);}
+.seance-item.v2{border-left-color:var(--orange);}
+.seance-item.v3{border-left-color:#7c3aed;}
+.seance-item.v3 .seance-heure{color:#7c3aed;}
+.seance-heure{font-weight:800;font-size:15px;color:var(--blue);}
+.seance-item.v2 .seance-heure{color:var(--orange);}
+.seance-nom{font-weight:700;font-size:13px;margin-top:1px;}
+.seance-tel{font-size:11px;color:var(--gray);}
+.empty-seance{text-align:center;padding:16px;color:var(--gray);font-size:12px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 16px;border:none;border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;-webkit-appearance:none;}
+.btn-blue{background:var(--blue);color:white;}
+.btn-green{background:var(--green);color:white;}
+.btn-red{background:var(--red);color:white;}
+.btn-orange{background:var(--orange);color:white;}
+.btn-gray{background:var(--bg);color:var(--gray);border:1.5px solid var(--border);}
+.btn-wa{background:#25d366;color:white;}
+.btn-sm{font-size:11px;padding:6px 11px;border-radius:8px;}
+.btn-full{width:100%;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-bg.on{display:flex;}
+.modal{background:white;border-radius:22px 22px 0 0;padding:18px 16px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;}
+.mhandle{width:40px;height:4px;background:var(--border);border-radius:10px;margin:0 auto 16px;}
+.fg{display:flex;flex-direction:column;gap:11px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+label{display:block;font-size:10px;font-weight:700;color:var(--gray);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px;}
+input,select,textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;color:var(--text);background:var(--bg);outline:none;-webkit-appearance:none;}
+input:focus,select:focus{border-color:var(--blue);background:white;}
+.tab-bar{background:white;display:flex;border-bottom:2px solid var(--border);position:sticky;top:58px;z-index:99;overflow-x:auto;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{flex:none;padding:12px 16px;border:none;background:none;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;color:var(--gray);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;}
+.tab-btn.on{color:var(--blue);border-bottom-color:var(--blue);}
+.page{display:none;}.page.on{display:block;}
+.client-item{background:white;border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;}
+.client-nom{font-weight:700;font-size:14px;}
+.client-tel{font-size:11px;color:var(--gray);margin-top:2px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--text);color:white;padding:11px 22px;border-radius:30px;font-size:12px;font-weight:600;z-index:300;white-space:nowrap;transition:transform 0.3s ease;}
+.toast.on{transform:translateX(-50%) translateY(0);}
+.sync-bar{background:#dbeafe;border-bottom:1px solid #93c5fd;padding:6px 16px;font-size:11px;font-weight:600;color:#1e40af;text-align:center;display:none;}
+.sync-bar.on{display:block;}
+.conn-bar{background:#dcfce7;border-bottom:1px solid #86efac;padding:5px 16px;font-size:11px;font-weight:600;color:#166534;text-align:center;display:none;}
+.conn-bar.on{display:block;}
+.search-box{position:relative;margin-bottom:10px;}
+.search-box input{padding-left:36px;}
+.search-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #93c5fd;border-top-color:#1a56db;border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.pg-btn{background:white;border:1.5px solid var(--border);border-radius:8px;padding:7px 13px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;color:var(--gray);cursor:pointer;}
+.pg-btn.on{background:var(--blue);color:white;border-color:var(--blue);}
+.pg-btn:disabled{opacity:0.4;cursor:default;}
+.pg-info{font-size:11px;color:var(--gray);font-weight:600;}
+
+/* Pack / Quota */
+.pack-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;}
+
+.quota-bar-wrap{background:#e2e8f0;border-radius:20px;height:6px;margin-top:4px;overflow:hidden;}
+.quota-bar{height:6px;border-radius:20px;transition:width 0.3s;}
+.quota-ok{background:var(--green);}
+.quota-warn{background:var(--orange);}
+.quota-full{background:var(--red);}
+.pack-info-box{background:#f0f4ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 13px;margin-top:6px;font-size:12px;}
+
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="app-loader">
+  <div class="logo">Achkoun<span>E</span></div>
+  <div class="sub" id="loader-msg"><span class="spinner"></span>Connexion à Firebase...</div>
+  <div class="sub-err" id="loader-err"></div>
+</div>
+
+<!-- PIN -->
+<div id="pin-screen">
+  <button type="button" class="lang-btn" id="lang-btn-pin" data-no-i18n onclick="toggleLang()">عربية</button>
+  <div class="pin-logo">Achkoun<span>E</span></div>
+  <div class="pin-subtitle">Planning des voitures</div>
+  <div class="pin-card">
+    <div class="pin-title">Entrez votre code PIN</div>
+    <div class="pin-dots">
+      <div class="pin-dot" id="dot0"></div>
+      <div class="pin-dot" id="dot1"></div>
+      <div class="pin-dot" id="dot2"></div>
+      <div class="pin-dot" id="dot3"></div>
+    </div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pinPress('1')">1</button>
+      <button class="pin-btn" onclick="pinPress('2')">2</button>
+      <button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button>
+      <button class="pin-btn" onclick="pinPress('5')">5</button>
+      <button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button>
+      <button class="pin-btn" onclick="pinPress('8')">8</button>
+      <button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn" style="visibility:hidden"></button>
+      <button class="pin-btn" onclick="pinPress('0')">0</button>
+      <button class="pin-btn del" onclick="pinDel()">&#9003;</button>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+  </div>
+</div>
+
+<!-- SYNC BAR -->
+<div class="sync-bar" id="sync-bar"><span class="spinner"></span>Synchronisation...</div>
+<div class="conn-bar" id="conn-bar">&#10003; Connecté à Firebase</div>
+
+<!-- HEADER -->
+<header id="main-header" style="display:none;">
+  <div class="logo">
+    <div class="logo-ico">&#128663;</div>
+    <div class="logo-txt">Achkoun<span>E</span> Planning</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button type="button" class="lang-btn" id="lang-btn-main" data-no-i18n onclick="toggleLang()">عربية</button>
+    <div id="role-badge" class="role-badge"></div>
+  </div>
+</header>
+
+<!-- TAB BAR -->
+<div class="tab-bar" id="tab-bar" style="display:none;">
+  <button class="tab-btn on" id="tab-planning" onclick="showTab('planning',this)">&#128197; Planning</button>
+  <button class="tab-btn" id="tab-clients" onclick="showTab('clients',this)">&#128101; Conducteurs</button>
+  <button class="tab-btn" id="tab-dossiers" style="display:none;" onclick="showTab('dossiers',this)">&#128203; Dossiers</button>
+  <button class="tab-btn" id="tab-params" style="display:none;" onclick="showTab('params',this)">&#9881; Paramètres</button>
+</div>
+
+<div class="main">
+  <!-- PAGE PLANNING -->
+  <div id="page-planning" class="page on">
+    <div class="cal-card">
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="shiftCal(-15)">&#9664; Préc</button>
+        <div class="cal-month" id="cal-month"></div>
+        <button class="cal-nav-btn" onclick="shiftCal(15)">Suiv &#9654;</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-actions">
+        <div class="cal-date-lbl" id="cal-date-lbl"></div>
+        <button class="btn btn-blue btn-sm" id="add-seance-btn" onclick="openAddSeance()">+ Ajouter</button>
+      </div>
+    </div>
+    <div class="vcard" id="upcoming-exams-card">
+      <div class="vcard-title">
+        <div class="vcard-ico">🎓</div>
+        Examens à venir
+        <span class="vcard-count" id="exams-count"></span>
+      </div>
+      <div id="upcoming-exams-list"></div>
+    </div>
+    <div class="vcard" id="vcard1" style="display:none;">
+      <div class="vcard-title">
+        <div class="vcard-ico">&#128663;</div>
+        Voiture 1
+        <span class="vcard-count" id="v1-count"></span>
+      </div>
+      <div id="v1-list"></div>
+    </div>
+    <div class="vcard" id="vcard2" style="display:none;">
+      <div class="vcard-title">
+        <div class="vcard-ico">&#128663;</div>
+        Voiture 2
+        <span class="vcard-count" id="v2-count"></span>
+      </div>
+      <div id="v2-list"></div>
+    </div>
+    <div class="vcard" id="vcard3">
+      <div class="vcard-title">
+        <div class="vcard-ico">&#127949;</div>
+        Moto n&deg;3
+        <span class="vcard-count" id="v3-count"></span>
+      </div>
+      <div id="v3-list"></div>
+    </div>
+    <div class="vcard" id="vehicle-tasks-card">
+      <div class="vcard-title"><div class="vcard-ico">🔧</div> Tâches véhicules</div>
+      <div id="vehicle-task-table" style="overflow-x:auto"></div>
+    </div>
+  </div>
+
+  <!-- PAGE DOSSIERS (Admin + Bureau) -->
+  <div id="page-dossiers" class="page">
+    <div class="vcard" id="exam-followup-card">
+      <div class="vcard-title"><div class="vcard-ico">📋</div> Suivi des examens &amp; dossiers</div>
+      <div id="exam-followup-alerts"></div>
+      <div id="exam-followup-table" style="overflow-x:auto"></div>
+      <div id="exam-task-table" style="margin-top:12px;overflow-x:auto"></div>
+      <div id="exam-followup-note" style="font-size:10px;color:var(--gray);margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- PAGE CONDUCTEURS -->
+  <div id="page-clients" class="page">
+    <div class="search-box">
+      <span class="search-ico">&#128269;</span>
+      <input type="text" id="cl-search" placeholder="Rechercher un conducteur..." oninput="renderClients()">
+    </div>
+    <div id="cl-list"></div>
+    <div id="cl-pagination" class="pagination"></div>
+    <div id="add-client-wrap" style="display:none;margin-top:10px;">
+      <button class="btn btn-blue btn-full" onclick="openAddClient()">+ Nouveau conducteur</button>
+    </div>
+    <!-- Bouton import JSON — admin seulement -->
+    <div id="import-wrap" style="display:none;margin-top:8px;">
+      <button class="btn btn-orange btn-full" id="import-btn">&#128190; Importer depuis sauvegarde</button>
+      <input type="file" id="import-file" accept=".json" style="display:none;">
+    </div>
+  </div>
+
+  <!-- PAGE PARAMÈTRES (admin seulement) -->
+  <div id="page-params" class="page">
+    <div class="vcard">
+      <div class="vcard-title">
+        <div class="vcard-ico">&#128274;</div>
+        Codes PIN
+      </div>
+      <div class="fg">
+        <div>
+          <label>PIN Admin (actuel)</label>
+          <input type="password" id="p-admin-old" placeholder="Code actuel" maxlength="4">
+        </div>
+        <div>
+          <label>Nouveau PIN Admin</label>
+          <input type="number" id="p-admin-new" placeholder="4 chiffres" maxlength="4">
+        </div>
+        <button class="btn btn-blue btn-full" id="save-admin-pin-btn">Enregistrer PIN Admin</button>
+      </div>
+    </div>
+    <div class="vcard" style="margin-top:0;">
+      <div class="vcard-title">
+        <div class="vcard-ico">&#128100;</div>
+        PIN Moniteur
+      </div>
+      <div class="fg">
+        <div>
+          <label>Nouveau PIN Moniteur</label>
+          <input type="number" id="p-moniteur-new" placeholder="4 chiffres" maxlength="4">
+        </div>
+        <button class="btn btn-orange btn-full" id="save-moniteur-pin-btn">Enregistrer PIN Moniteur</button>
+      </div>
+    </div>
+    <div class="vcard" style="margin-top:0;">
+      <div class="vcard-title">
+        <div class="vcard-ico">&#128188;</div>
+        PIN Bureau
+      </div>
+      <p style="font-size:11px;color:var(--gray);margin-bottom:10px;">Code de la personne qui gère le bureau (dossiers, examens). Tant qu'aucun PIN n'est défini, l'accès Bureau est désactivé.</p>
+      <div class="fg">
+        <div>
+          <label>Nouveau PIN Bureau</label>
+          <input type="number" id="p-bureau-new" placeholder="4 chiffres" maxlength="4">
+        </div>
+        <button class="btn btn-green btn-full" id="save-bureau-pin-btn">Enregistrer PIN Bureau</button>
+      </div>
+    </div>
+    <div class="vcard" style="margin-top:0;">
+      <div class="vcard-title">
+        <div class="vcard-ico">🧹</div>
+        Nettoyage voiture
+      </div>
+      <p style="font-size:11px;color:var(--gray);margin-bottom:10px;">Un créneau est réservé automatiquement chaque semaine, et un rappel s'affiche la veille au moniteur.</p>
+      <div class="fg">
+        <div class="frow">
+          <div>
+            <label>Jour</label>
+            <select id="p-net-jour">
+              <option value="SU">Dimanche</option>
+              <option value="MO">Lundi</option>
+              <option value="TU">Mardi</option>
+              <option value="WE">Mercredi</option>
+              <option value="TH">Jeudi</option>
+              <option value="FR">Vendredi</option>
+              <option value="SA">Samedi</option>
+            </select>
+          </div>
+          <div>
+            <label>Heure</label>
+            <input type="time" id="p-net-heure">
+          </div>
+        </div>
+        <div class="frow">
+          <div>
+            <label>Durée (minutes)</label>
+            <input type="number" id="p-net-duree" placeholder="60">
+          </div>
+          <div>
+            <label>Voiture</label>
+            <select id="p-net-voiture">
+              <option value="1">Voiture 1</option>
+              <option value="2">Voiture 2</option>
+            </select>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:12px;color:var(--text);font-weight:600;">
+          <input type="checkbox" id="p-net-actif" style="width:16px;height:16px;accent-color:var(--blue);">
+          Activer la réservation automatique
+        </label>
+        <button class="btn btn-blue btn-full" id="save-nettoyage-btn">Enregistrer</button>
+      </div>
+    </div>
+    <div class="vcard" style="margin-top:0;border:2px solid #fca5a5;">
+      <div class="vcard-title" style="color:var(--red);">
+        <div class="vcard-ico" style="background:#fee2e2;">&#9888;</div>
+        Zone dangereuse
+      </div>
+      <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">Supprime <strong>tous les conducteurs</strong> de la base de données. Cette action est irréversible.</p>
+      <button class="btn btn-red btn-full" id="delete-all-conducteurs-btn">🗑️ Supprimer tous les conducteurs</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mbg" onclick="closeMif(event)">
+  <div class="modal"><div class="mhandle"></div><div id="mcontent"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="urgent-popup"><div class="urgent-box">
+  <div class="urgent-head">🚨 Tâches urgentes</div>
+  <div class="urgent-sub" id="urgent-sub"></div>
+  <div id="urgent-body"></div>
+  <button class="btn btn-blue btn-full" id="urgent-close-btn" style="margin-top:6px">J'ai vu</button>
+</div></div>
+
+<script>
+/* ===== LANGUE FR / العربية — traduction de l'interface (texte, placeholders) ===== */
+(function(){
+  var LANG = "fr";
+  try { LANG = localStorage.getItem("achk_lang") === "ar" ? "ar" : "fr"; } catch(e) {}
+
+  var EXACT = {
+    "Connexion à Firebase...":"جارٍ الاتصال بـ Firebase...",
+    "Planning des voitures":"جدول السيارات",
+    "Entrez votre code PIN":"أدخل رمز PIN الخاص بك",
+    "Synchronisation...":"جارٍ المزامنة...",
+    "✓ Connecté à Firebase":"✓ تم الاتصال بـ Firebase",
+    "Planning":"الجدول",
+    "📅 Planning":"📅 الجدول",
+    "👥 Conducteurs":"👥 المترشحون",
+    "📋 Dossiers":"📋 الملفات",
+    "⚙ Paramètres":"⚙ الإعدادات",
+    "◀ Préc":"◀ السابق",
+    "Suiv ▶":"التالي ▶",
+    "+ Ajouter":"+ إضافة",
+    "Examens à venir":"الامتحانات القادمة",
+    "Voiture":"السيارة", "Voiture 1":"السيارة 1", "Voiture 2":"السيارة 2", "Moto n°3":"الدراجة النارية 3",
+    "Tâches véhicules":"مهام السيارات",
+    "Suivi des examens & dossiers":"متابعة الامتحانات والملفات",
+    "+ Nouveau conducteur":"+ مترشح جديد",
+    "💾 Importer depuis sauvegarde":"💾 استيراد من نسخة احتياطية",
+    "Codes PIN":"رموز PIN",
+    "PIN Admin (actuel)":"PIN المدير (الحالي)",
+    "Nouveau PIN Admin":"PIN المدير الجديد",
+    "Enregistrer PIN Admin":"حفظ PIN المدير",
+    "PIN Moniteur":"PIN المدرّب",
+    "Nouveau PIN Moniteur":"PIN المدرّب الجديد",
+    "Enregistrer PIN Moniteur":"حفظ PIN المدرّب",
+    "PIN Bureau":"PIN المكتب",
+    "Code de la personne qui gère le bureau (dossiers, examens). Tant qu'aucun PIN n'est défini, l'accès Bureau est désactivé.":"رمز الشخص المكلّف بالمكتب (الملفات، الامتحانات). ما دام لم يتم تحديد PIN، فالدخول إلى المكتب معطّل.",
+    "Nouveau PIN Bureau":"PIN المكتب الجديد",
+    "Enregistrer PIN Bureau":"حفظ PIN المكتب",
+    "Nettoyage voiture":"تنظيف السيارة",
+    "Un créneau est réservé automatiquement chaque semaine, et un rappel s'affiche la veille au moniteur.":"يتم حجز حصة تلقائيًا كل أسبوع، ويظهر تذكير للمدرّب في اليوم السابق.",
+    "Jour":"اليوم",
+    "Dimanche":"الأحد","Lundi":"الاثنين","Mardi":"الثلاثاء","Mercredi":"الأربعاء","Jeudi":"الخميس","Vendredi":"الجمعة","Samedi":"السبت",
+    "Heure":"الساعة","Durée (minutes)":"المدة (بالدقائق)",
+    "Activer la réservation automatique":"تفعيل الحجز التلقائي",
+    "Enregistrer":"حفظ","Zone dangereuse":"منطقة خطرة",
+    "Supprime":"يحذف","tous les conducteurs":"جميع المترشحين",
+    "de la base de données. Cette action est irréversible.":"من قاعدة البيانات. هذا الإجراء لا رجعة فيه.",
+    "🗑️ Supprimer tous les conducteurs":"🗑️ حذف جميع المترشحين",
+    "🚨 Tâches urgentes":"🚨 مهام عاجلة",
+    "J'ai vu":"اطّلعتُ عليها",
+    "J'ai vu — masquer jusqu'à demain":"اطّلعتُ — إخفاء إلى الغد",
+    "Admin":"المدير","Bureau":"المكتب","Moniteur V2":"المدرّب",
+    "Dim":"أحد","Lun":"اثنين","Mar":"ثلاثاء","Mer":"أربعاء","Jeu":"خميس","Ven":"جمعة","Sam":"سبت",
+    "Code incorrect. Réessayez.":"الرمز غير صحيح. أعد المحاولة.",
+    "Impossible de se connecter à Firebase. Vérifiez votre connexion et rechargez la page.":"تعذّر الاتصال بـ Firebase. تحقق من الاتصال وأعد تحميل الصفحة.",
+    "Fiche élève introuvable":"بطاقة المترشح غير موجودة",
+    "Vous pouvez modifier la date d'examen et confirmer le dépôt du dossier. Les candidats sans date d'examen ne sont pas affichés.":"يمكنك تعديل تاريخ الامتحان وتأكيد إيداع الملف. المترشحون الذين لم يُحدَّد لهم تاريخ امتحان لا يظهرون.",
+    "Aucun élève à suivre":"لا يوجد مترشحون للمتابعة",
+    "Élève":"المترشح","Date examen":"تاريخ الامتحان","Délai":"الأجل","Documents":"الوثائق","Dépôt":"الإيداع",
+    "À planifier":"يجب تحديد موعد","Passé — à replanifier":"انتهى — يجب إعادة البرمجة",
+    "✓ Complets":"✓ كاملة","Incomplets":"ناقصة","Déposé":"تم الإيداع","À déposer":"لم يُودَع","✓ Déposé":"✓ تم الإيداع",
+    "Aujourd'hui":"اليوم","Passé":"انتهى","aujourd'hui":"اليوم",
+    "Cette date est dans le passé. Confirmer ?":"هذا التاريخ في الماضي. هل تؤكد؟",
+    "Date d'examen enregistrée":"تم حفظ تاريخ الامتحان","Dépôt confirmé":"تم تأكيد الإيداع","Dépôt annulé":"تم إلغاء الإيداع",
+    "Contrôler l'état général des véhicules":"مراقبة الحالة العامة للسيارات",
+    "Vérifier pneus, feux et propreté":"فحص العجلات والأضواء والنظافة",
+    "Signaler toute anomalie mécanique à l'Admin":"إبلاغ المدير بأي عطل ميكانيكي",
+    "Quotidienne":"يومية",
+    "Les tâches quotidiennes se réinitialisent chaque jour.":"تُعاد المهام اليومية إلى الصفر كل يوم.",
+    "Aucun examen programmé":"لا يوجد امتحان مبرمج",
+    "Urgent":"عاجل","À suivre":"للمتابعة","Prioritaire":"ذو أولوية",
+    "Vérifier les pièces du dossier":"التحقق من وثائق الملف",
+    "Déposer le dossier et confirmer":"إيداع الملف والتأكيد",
+    "📝 Tâches dossiers":"📝 مهام الملفات",
+    "Aucune tâche de dossier en attente":"لا توجد مهام ملفات معلّقة",
+    "Tâche":"المهمة","Priorité":"الأولوية",
+    "Ces tâches sont calculées automatiquement (dates d'examen, documents, dépôt).":"يتم احتساب هذه المهام تلقائيًا (تواريخ الامتحان، الوثائق، الإيداع).",
+    "Examen passé — replanifier la date":"الامتحان انتهى — إعادة تحديد التاريخ",
+    "Dossier à déposer":"ملف يجب إيداعه",
+    "Pièces du dossier incomplètes":"وثائق الملف ناقصة",
+    "Préparer le candidat pour l'examen":"تحضير المترشح للامتحان",
+    "Reste à payer":"المتبقي للأداء","Soldé":"مؤدّى بالكامل","Dernière avance":"آخر دفعة",
+    "📄 Documents":"📄 الوثائق","✓ Complet":"✓ كاملة","Complet":"كاملة","Incomplet":"ناقصة",
+    "Photo":"صورة",
+    "Aucune séance prévue":"لا توجد حصص مبرمجة",
+    "🧹 Nettoyage voiture":"🧹 تنظيف السيارة",
+    "Réservation":"حجز","En attente":"في الانتظار",
+    "Modif":"تعديل","Annuler":"إلغاء","Appel":"اتصال",
+    "Attestation":"الشهادة","Contrat":"العقد","Fiche":"البطاقة","Pack":"الباقة",
+    "Ajouter une séance":"إضافة حصة","Modifier la séance":"تعديل الحصة",
+    "Rechercher un conducteur":"البحث عن مترشح",
+    "Ou entrer manuellement":"أو أدخل يدويًا",
+    "Prénom":"الاسم الشخصي","Nom":"الاسم العائلي",
+    "Prénom *":"الاسم الشخصي *","Nom *":"الاسم العائلي *",
+    "N° Authentification":"رقم التعريف","Téléphone":"الهاتف","Date":"التاريخ",
+    "Nouveau conducteur":"مترشح جديد","Pack de formation":"باقة التكوين",
+    "— Aucun pack —":"— بدون باقة —","Aucun pack":"بدون باقة","Modifier le Pack":"تعديل الباقة",
+    "Pack Vert":"الباقة الخضراء","Pack Platinum Homme":"باقة البلاتين (رجال)","Pack Gold":"الباقة الذهبية","Pack Premium":"الباقة المميزة",
+    "Entrez au moins un nom":"أدخل اسمًا على الأقل","Entrez une heure":"أدخل الساعة",
+    "Vérification du créneau...":"جارٍ التحقق من الحصة...",
+    "✅ Séance ajoutée !":"✅ تمت إضافة الحصة !",
+    "⛔ Créneau déjà pris pour cette voiture !":"⛔ هذه الحصة محجوزة مسبقًا لهذه السيارة !",
+    "Heure obligatoire":"الساعة إلزامية",
+    "✅ Séance modifiée !":"✅ تم تعديل الحصة !",
+    "Supprimer cette séance ?":"حذف هذه الحصة ؟","Séance supprimée":"تم حذف الحصة",
+    "Annuler cette réservation élève ?":"إلغاء حجز هذا المترشح ؟","Réservation annulée":"تم إلغاء الحجز",
+    "Aucun conducteur":"لا يوجد مترشحون",
+    "⛔ Quota atteint":"⛔ تم بلوغ الحد الأقصى",
+    "⛔ Quota atteint — l'ajout de séances est bloqué":"⛔ تم بلوغ الحد الأقصى — إضافة الحصص مغلقة",
+    "Conducteur ajouté !":"تمت إضافة المترشح !","Supprimer ce conducteur ?":"حذف هذا المترشح ؟","Supprimé !":"تم الحذف !",
+    "Enregistrement...":"جارٍ الحفظ...","✅ Pack mis à jour !":"✅ تم تحديث الباقة !",
+    "Aucun client trouvé dans ce fichier":"لم يتم العثور على أي مترشح في هذا الملف",
+    "Fichier JSON invalide":"ملف JSON غير صالح","Import en cours...":"جارٍ الاستيراد...",
+    "Code actuel incorrect":"الرمز الحالي غير صحيح",
+    "Le nouveau PIN doit avoir 4 chiffres":"يجب أن يتكون PIN الجديد من 4 أرقام",
+    "Le PIN doit avoir 4 chiffres":"يجب أن يتكون PIN من 4 أرقام",
+    "PIN Admin mis à jour !":"تم تحديث PIN المدير !","PIN Moniteur mis à jour !":"تم تحديث PIN المدرّب !","PIN Bureau mis à jour !":"تم تحديث PIN المكتب !",
+    "Ce PIN est déjà utilisé par un autre accès":"هذا الـ PIN مستعمل من طرف حساب آخر",
+    "Renseignez une heure":"أدخل الساعة",
+    "✅ Réglages nettoyage enregistrés !":"✅ تم حفظ إعدادات التنظيف !",
+    "Suppression en cours...":"جارٍ الحذف...",
+    "⚠️ Supprimer TOUS les conducteurs ?\n\nCette action est irréversible.":"⚠️ حذف جميع المترشحين ؟\n\nهذا الإجراء لا رجعة فيه.",
+    "Dernière confirmation : êtes-vous sûr de vouloir vider toute la liste des conducteurs ?":"تأكيد أخير : هل أنت متأكد من رغبتك في إفراغ لائحة المترشحين بالكامل ؟",
+    /* placeholders */
+    "Tapez le nom ou N° Auth...":"اكتب الاسم أو رقم التعريف...",
+    "Rechercher un conducteur...":"البحث عن مترشح...",
+    "Code actuel":"الرمز الحالي","4 chiffres":"4 أرقام"
+  };
+
+  var MOIS = {"Janvier":"يناير","Février":"فبراير","Mars":"مارس","Avril":"أبريل","Mai":"ماي","Juin":"يونيو","Juillet":"يوليوز","Août":"غشت","Septembre":"شتنبر","Octobre":"أكتوبر","Novembre":"نونبر","Décembre":"دجنبر"};
+  var MOIS3 = {"Jan":"يناير","Fév":"فبراير","Mar":"مارس","Avr":"أبريل","Mai":"ماي","Jun":"يونيو","Jul":"يوليوز","Aoû":"غشت","Sep":"شتنبر","Oct":"أكتوبر","Nov":"نونبر","Déc":"دجنبر"};
+  var J3 = {"Dim":"أحد","Lun":"اثنين","Mar":"ثلاثاء","Mer":"أربعاء","Jeu":"خميس","Ven":"جمعة","Sam":"سبت"};
+  var JFULL = {"dimanche":"الأحد","lundi":"الاثنين","mardi":"الثلاثاء","mercredi":"الأربعاء","jeudi":"الخميس","vendredi":"الجمعة","samedi":"السبت"};
+  var D3 = "(Dim|Lun|Mar|Mer|Jeu|Ven|Sam)";
+  var M3 = "(Jan|Fév|Mar|Avr|Mai|Jun|Jul|Aoû|Sep|Oct|Nov|Déc)";
+
+  function dans(n) {
+    n = parseInt(n, 10);
+    if(n === 1) return "غدًا";
+    if(n === 2) return "بعد يومين";
+    return "بعد " + n + (n <= 10 ? " أيام" : " يومًا");
+  }
+  var PATTERNS = [
+    [/^J-(\d+)$/, function(m,n){ return dans(n); }],
+    [new RegExp("^" + D3 + " (\\d{1,2}) (Janvier|Février|Mars|Avril|Mai|Juin|Juillet|Août|Septembre|Octobre|Novembre|Décembre) (\\d{4})$"), function(m,j,d,mo,y){ return J3[j] + " " + d + " " + MOIS[mo] + " " + y; }],
+    [new RegExp("^" + D3 + " (\\d{2}/\\d{2}/\\d{4})$"), function(m,j,d){ return J3[j] + " " + d; }],
+    [new RegExp("^" + M3 + "(?: - " + M3 + ")? (\\d{4})$"), function(m,a,b,y){ return MOIS3[a] + (b ? " - " + MOIS3[b] : "") + " " + y; }],
+    [/^\((\d+) séance\(s\)\)$/, function(m,n){ return "(" + n + " حصة)"; }],
+    [/^(\d+) min$/, function(m,n){ return n + " د"; }],
+    [/^(\d+) conducteur\(s\)$/, function(m,n){ return n + " مترشح"; }],
+    [/^(\d+) candidat\(s\) concerné\(s\)$/, function(m,n){ return n + " مترشح(ين) معنيّون"; }],
+    [/^🚨 (\d+) dossier\(s\) non déposé\(s\) — examen dans 10 jours ou moins$/, function(m,n){ return "🚨 " + n + " ملف(ات) غير مودعة — الامتحان خلال 10 أيام أو أقل"; }],
+    [/^(.+) — J-(\d+)$/, function(m,w,n){ return w + " — " + dans(n); }],
+    [/^(.+) — aujourd'hui$/, function(m,w){ return w + " — اليوم"; }],
+    [/^Erreur d'enregistrement : (.*)$/, function(m,e){ return "خطأ في الحفظ : " + e; }],
+    [/^Erreur de connexion : (.*)$/, function(m,e){ return "خطأ في الاتصال : " + e; }],
+    [/^Erreur import: ?(.*)$/, function(m,e){ return "خطأ في الاستيراد: " + e; }],
+    [/^Erreur: ?(.*)$/, function(m,e){ return "خطأ: " + e; }],
+    [/^⛔ Quota atteint \((\d+)\/(\d+)\)$/, function(m,a,b){ return "⛔ تم بلوغ الحد الأقصى (" + a + "/" + b + ")"; }],
+    [/^⛔ (.+) a atteint son quota de (\d+) séances !$/, function(m,w,n){ return "⛔ " + w + " بلغ الحد الأقصى: " + n + " حصة !"; }],
+    [/^⛔ Quota atteint : (\d+)\/(\d+) séances \((.*)\)$/, function(m,a,b,p){ return "⛔ تم بلوغ الحد الأقصى : " + a + "/" + b + " حصة (" + trStr(p) + ")"; }],
+    [/^(.+) a atteint son quota de (\d+) séances \(Pack: (.*)\)$/, function(m,w,n,p){ return w + " بلغ الحد الأقصى: " + n + " حصة (الباقة: " + trStr(p) + ")"; }],
+    [/^🧹 Rappel : nettoyage voiture (\S+) à (\S+) \(Voiture (\d)\)$/, function(m,j,h,v){ return "🧹 تذكير : تنظيف السيارة يوم " + (JFULL[j] || j) + " على الساعة " + h + " (السيارة " + v + ")"; }],
+    [/^✅ (\d+) conducteur\(s\) supprimé\(s\)$/, function(m,n){ return "✅ تم حذف " + n + " مترشح(ين)"; }]
+  ];
+
+  var PHRASES = [
+    [/séance\(s\) restante\(s\) sur/g, "حصة متبقية من"],
+    [/séance\(s\) restante\(s\)/g, "حصة متبقية"],
+    [/séance\(s\)/g, "حصة"],
+    [/séances/g, "حصة"],
+    [/Pack Platinum Homme/g, "باقة البلاتين (رجال)"],
+    [/Pack Vert/g, "الباقة الخضراء"],
+    [/Pack Gold/g, "الباقة الذهبية"],
+    [/Pack Premium/g, "الباقة المميزة"],
+    [/Aucun pack/g, "بدون باقة"],
+    [/Contrat légalisé/g, "العقد المصادق عليه"],
+    [/Photocopie CIN/g, "نسخة من البطاقة الوطنية"],
+    [/N° Auth :/g, "رقم التعريف :"],
+    [/Quota atteint/g, "بلوغ الحد الأقصى"],
+    [/DH le/g, "درهم بتاريخ"],
+    [/\bDH\b/g, "درهم"],
+    [/\bVoiture (\d)/g, "السيارة $1"]
+  ];
+
+  function trStr(t) {
+    if(Object.prototype.hasOwnProperty.call(EXACT, t)) return EXACT[t];
+    var i, m;
+    for(i = 0; i < PATTERNS.length; i++) {
+      if(PATTERNS[i][0].test(t)) return t.replace(PATTERNS[i][0], PATTERNS[i][1]);
+    }
+    var o = t;
+    for(i = 0; i < PHRASES.length; i++) o = o.replace(PHRASES[i][0], PHRASES[i][1]);
+    return o;
+  }
+
+  var origNode = new WeakMap();
+  var setNode  = new WeakMap();
+  var ATTRS = ["placeholder", "title", "aria-label"];
+
+  function skipEl(el) {
+    if(!el || el.nodeType !== 1) return false;
+    var tag = el.tagName;
+    if(tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA") return true;
+    return !!(el.closest && el.closest("[data-no-i18n]"));
+  }
+  function trNode(n) {
+    if(LANG !== "ar") return;
+    var v = n.nodeValue;
+    if(setNode.get(n) === v) return;
+    var t = v.trim();
+    if(!t || skipEl(n.parentNode)) return;
+    var out = trStr(t);
+    if(out !== t) {
+      var nv = v.replace(t, out);
+      origNode.set(n, v); setNode.set(n, nv);
+      n.nodeValue = nv;
+    }
+  }
+  function trAttrs(el) {
+    if(LANG !== "ar" || skipEl(el)) return;
+    for(var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i], v = el.getAttribute(a);
+      if(!v) continue;
+      var st = el.__i18n && el.__i18n[a];
+      if(st && st.ar === v) continue;
+      var out = trStr(v.trim());
+      if(out !== v.trim()) {
+        el.__i18n = el.__i18n || {};
+        el.__i18n[a] = { fr: v, ar: out };
+        el.setAttribute(a, out);
+      }
+    }
+  }
+  function walk(root) {
+    if(LANG !== "ar" || !root) return;
+    if(root.nodeType === 3) { trNode(root); return; }
+    if(root.nodeType !== 1 || skipEl(root)) return;
+    trAttrs(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null);
+    var n;
+    while((n = w.nextNode())) { if(n.nodeType === 3) trNode(n); else trAttrs(n); }
+  }
+  function restoreAll() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null);
+    var n;
+    while((n = w.nextNode())) {
+      if(n.nodeType === 3) {
+        if(origNode.has(n)) { n.nodeValue = origNode.get(n); origNode.delete(n); setNode.delete(n); }
+      } else if(n.__i18n) {
+        Object.keys(n.__i18n).forEach(function(a){ n.setAttribute(a, n.__i18n[a].fr); });
+        n.__i18n = null;
+      }
+    }
+  }
+
+  var observer = new MutationObserver(function(muts) {
+    if(LANG !== "ar") return;
+    muts.forEach(function(m) {
+      if(m.type === "childList") { m.addedNodes.forEach(function(nd){ walk(nd); }); }
+      else if(m.type === "characterData") { trNode(m.target); }
+      else if(m.type === "attributes") { trAttrs(m.target); }
+    });
+  });
+
+  function updateButtons() {
+    var label = LANG === "ar" ? "Français" : "عربية";
+    ["lang-btn-main", "lang-btn-pin"].forEach(function(id) {
+      var b = document.getElementById(id);
+      if(b) b.textContent = label;
+    });
+  }
+  function applyLang() {
+    var h = document.documentElement;
+    h.lang = LANG === "ar" ? "ar" : "fr";
+    h.dir  = LANG === "ar" ? "rtl" : "ltr";
+    if(LANG === "ar") { walk(document.body); document.title = "جدول AchkounE"; }
+    else { restoreAll(); document.title = "Planning AchkounE"; }
+    updateButtons();
+  }
+
+  window.toggleLang = function() {
+    LANG = LANG === "ar" ? "fr" : "ar";
+    try { localStorage.setItem("achk_lang", LANG); } catch(e) {}
+    applyLang();
+  };
+
+  /* confirm() traduit */
+  var _confirm = window.confirm;
+  window.confirm = function(msg) {
+    return _confirm.call(window, LANG === "ar" ? trStr(String(msg)) : msg);
+  };
+
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  applyLang();
+})();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {
+  getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot,
+  runTransaction, enableIndexedDbPersistence, query, where
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+/* ===== CONFIG FIREBASE ===== */
+var firebaseConfig = {
+  apiKey: "AIzaSyCeqD1MEDQyYFViCRG88xqjBcnsLtcsTa0",
+  authDomain: "achkoune-app.firebaseapp.com",
+  projectId: "achkoune-app",
+  storageBucket: "achkoune-app.firebasestorage.app",
+  messagingSenderId: "25360989092",
+  appId: "1:25360989092:web:3f762f64c360884c50df31"
+};
+
+var app = initializeApp(firebaseConfig);
+var db  = getFirestore(app);
+
+enableIndexedDbPersistence(db).catch(function(err){
+  console.warn("Persistance non activée:", err.code);
+});
+
+/* ===== ÉTAT GLOBAL ===== */
+var currentRole = "";
+var planDate    = new Date();
+var calStart    = new Date();
+var seances     = [];
+var reservations = [];
+var conducteurs = [];
+var dbReady     = false;
+
+/* PINs — chargés depuis Firestore, fallback sur valeurs par défaut */
+var PIN_ADMIN    = "1234";
+var PIN_MONITEUR = "5678";
+var PIN_BUREAU   = "";   /* vide = accès Bureau désactivé tant que l'Admin n'a pas défini un PIN */
+var pinValue     = "";
+
+/* Config nettoyage voiture — chargée depuis Firestore, fallback sur valeurs par défaut */
+var NETTOYAGE_CONFIG = { jour:"SA", heure:"18:00", duree:60, voiture:"1", actif:true };
+
+async function loadNettoyageConfig() {
+  try {
+    var snap = await getDoc(doc(db, "config", "nettoyage"));
+    if(snap.exists()) {
+      var d = snap.data();
+      if(d.jour)    NETTOYAGE_CONFIG.jour    = d.jour;
+      if(d.heure)   NETTOYAGE_CONFIG.heure   = d.heure;
+      if(d.duree)   NETTOYAGE_CONFIG.duree   = d.duree;
+      if(d.voiture) NETTOYAGE_CONFIG.voiture = d.voiture;
+      if(d.actif !== undefined) NETTOYAGE_CONFIG.actif = d.actif;
+    }
+  } catch(e) {
+    console.warn("Config nettoyage non chargée, valeurs par défaut:", e.message);
+  }
+}
+
+/* Ajoute "minutes" minutes à une heure "HH:MM" et renvoie une nouvelle chaîne "HH:MM" */
+function addMinutesToHeure(heureStr, minutes) {
+  var hp = (heureStr || "00:00").split(":");
+  var totalMin = parseInt(hp[0]||"0",10)*60 + parseInt(hp[1]||"0",10) + minutes;
+  var hh = Math.floor(totalMin/60) % 24;
+  var mm = totalMin % 60;
+  return (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;
+}
+
+/* Calcule la prochaine occurrence du jour configuré et crée automatiquement
+   un blocage "Nettoyage voiture" dans planning_seances (+ verrouillage du slot)
+   s'il n'existe pas déjà pour cette semaine. Bloque autant de créneaux de 30 min
+   consécutifs que nécessaire pour couvrir la durée configurée (ex: 60 min → deux
+   créneaux 9h-9h30 et 9h30-10h). Rejoue le même mécanisme atomique
+   (transaction sur "slots") que les réservations normales pour éviter les doublons
+   si plusieurs appareils déclenchent la création en même temps. */
+async function ensureNettoyageBlock() {
+  if(!NETTOYAGE_CONFIG.actif) return;
+  var joursMap = { SU:0, MO:1, TU:2, WE:3, TH:4, FR:5, SA:6 };
+  var targetDow = joursMap[NETTOYAGE_CONFIG.jour];
+  if(targetDow === undefined) return;
+
+  var now = new Date();
+  var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var diff = (targetDow - d.getDay() + 7) % 7;
+  d.setDate(d.getDate() + diff);
+  if(diff === 0) {
+    var hp = (NETTOYAGE_CONFIG.heure || "00:00").split(":");
+    var cible = new Date(d.getFullYear(), d.getMonth(), d.getDate(), parseInt(hp[0]||"0",10), parseInt(hp[1]||"0",10));
+    if(now > cible) d.setDate(d.getDate() + 7);
+  }
+  var dKey = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+  var heureNorm = NETTOYAGE_CONFIG.heure;
+  var voiture = NETTOYAGE_CONFIG.voiture || "1";
+  var duree = NETTOYAGE_CONFIG.duree || 60;
+  var nbSlots = Math.max(1, Math.round(duree/30));
+
+  /* Liste des heures de chaque tranche de 30 min à bloquer */
+  var heuresSlots = [];
+  for(var k=0;k<nbSlots;k++){ heuresSlots.push(addMinutesToHeure(heureNorm, k*30)); }
+
+  /* Déjà présent localement pour cette semaine ? on ne refait rien */
+  for(var i=0;i<seances.length;i++){
+    if(seances[i].isNettoyage && seances[i].dateKey===dKey && seances[i].voiture===voiture) return;
+  }
+
+  try {
+    var seanceDocRefs = [];
+    await runTransaction(db, async function(transaction){
+      /* 1) Vérifier que TOUS les créneaux nécessaires sont libres avant d'en verrouiller un seul */
+      var slotRefs = [];
+      for(var k=0;k<heuresSlots.length;k++){
+        var sId = dKey+"_"+heuresSlots[k]+"_"+voiture;
+        var sRef = doc(db,"slots",sId);
+        var sSnap = await transaction.get(sRef);
+        if(sSnap.exists() && sSnap.data().statut !== "annulee" && sSnap.data().statut !== "refusee") {
+          throw new Error("SLOT_PRIS");
+        }
+        slotRefs.push(sRef);
+      }
+      /* 2) Tous libres → créer une séance de blocage + verrouiller chaque créneau de 30 min */
+      for(var k=0;k<heuresSlots.length;k++){
+        var seanceDocRef = doc(collection(db,"planning_seances"));
+        seanceDocRefs.push(seanceDocRef);
+        transaction.set(seanceDocRef, {
+          nom:"Nettoyage voiture", prenom:"", serial:"", tel:"",
+          heure:heuresSlots[k], voiture:voiture, dateKey:dKey,
+          isNettoyage:true, duree:30, createdAt:today()
+        });
+        transaction.set(slotRefs[k], {
+          statut:"validee", source:"auto-nettoyage",
+          nom:"Nettoyage voiture", dateKey:dKey, heure:heuresSlots[k], voiture:voiture,
+          seanceId:seanceDocRef.id, lockedAt:today()
+        });
+      }
+    });
+    for(var k=0;k<heuresSlots.length;k++){
+      seances.push({
+        id: seanceDocRefs[k].id, nom:"Nettoyage voiture", prenom:"", serial:"", tel:"",
+        heure:heuresSlots[k], voiture:voiture, dateKey:dKey, isNettoyage:true,
+        duree:30, createdAt:today()
+      });
+    }
+    cvInvalidate("planning_seances");
+    cvBumpVersion("planning_seances");
+  } catch(e) {
+    if(e.message !== "SLOT_PRIS") console.warn("ensureNettoyageBlock:", e.message);
+  }
+}
+
+/* Affiche un rappel une seule fois par jour (localStorage) la veille du jour de nettoyage */
+function checkNettoyageRappel() {
+  if(!NETTOYAGE_CONFIG.actif) return;
+  var joursMap = { SU:0, MO:1, TU:2, WE:3, TH:4, FR:5, SA:6 };
+  var targetDow = joursMap[NETTOYAGE_CONFIG.jour];
+  if(targetDow === undefined) return;
+  var now = new Date();
+  var veilleDow = (targetDow - 1 + 7) % 7;
+  if(now.getDay() !== veilleDow) return;
+  var todayKey = now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
+  var flagKey = "pln_rappel_nettoyage_"+todayKey;
+  if(localStorage.getItem(flagKey)) return;
+  localStorage.setItem(flagKey, "1");
+  var joursLabels = { SU:"dimanche", MO:"lundi", TU:"mardi", WE:"mercredi", TH:"jeudi", FR:"vendredi", SA:"samedi" };
+  showToast("🧹 Rappel : nettoyage voiture "+(joursLabels[NETTOYAGE_CONFIG.jour]||"")+" à "+NETTOYAGE_CONFIG.heure+" (Voiture "+(NETTOYAGE_CONFIG.voiture||"1")+")");
+}
+
+/* ===== CHARGEMENT DES PINS DEPUIS FIRESTORE ===== */
+async function loadPins() {
+  try {
+    var snap = await getDoc(doc(db, "config", "pins"));
+    if(snap.exists()) {
+      var data = snap.data();
+      if(data.admin)    PIN_ADMIN    = data.admin;
+      if(data.moniteur) PIN_MONITEUR = data.moniteur;
+      if(data.bureau)   PIN_BUREAU   = data.bureau;
+    }
+  } catch(e) {
+    console.warn("PINs non chargés, utilisation des valeurs par défaut:", e.message);
+  }
+}
+
+/* ===== CONFIGURATION DES PACKS =====
+   Ces valeurs correspondent EXACTEMENT au champ "pack" stocké dans Firestore
+   (collection "clients" ET "planning_conducteurs").
+   silver   → Pack Vert         : 12 séances
+   platinum → Pack Platinum Homme : 17 séances
+   gold     → Pack Gold         : 22 séances                          */
+var PACKS_CONFIG = {
+  "silver":   { label: "Pack Vert",            icon: "🟢", max: 12, color: "#16a34a", bg: "#dcfce7", text: "#166534" },
+  "platinum": { label: "Pack Platinum Homme",  icon: "💎", max: 20, color: "#7c3aed", bg: "#ede9fe", text: "#5b21b6" },
+  "gold":     { label: "Pack Gold",            icon: "🥇", max: 22, color: "#d97706", bg: "#fef3c7", text: "#92400e" },
+  "premium":  { label: "Pack Premium",         icon: "👑", max: 20, color: "#5b21b6", bg: "#ede9fe", text: "#5b21b6" }
+};
+
+/* Retourne le nombre max de séances pour un pack donné (-1 = pas de limite) */
+function packMax(packKey) {
+  if(!packKey) return -1;
+  var k = packKey.toLowerCase ? packKey.toLowerCase() : packKey;
+  var p = PACKS_CONFIG[k];
+  return p ? p.max : -1;
+}
+
+/* Retourne le label lisible du pack */
+function packLabel(packKey) {
+  if(!packKey) return "Aucun pack";
+  var p = PACKS_CONFIG[packKey] || PACKS_CONFIG[packKey.toLowerCase()];
+  return p ? p.label : packKey;
+}
+
+/* Retourne le HTML d'un badge pack coloré selon la charte visuelle */
+function packBadgeHtml(packKey, extraStyle) {
+  if(!packKey) return "";
+  var k = packKey.toLowerCase ? packKey.toLowerCase() : packKey;
+  var p = PACKS_CONFIG[k];
+  if(!p) return "<span style='font-size:11px;color:var(--gray);'>"+escHtml(packKey)+"</span>";
+  return "<span style='background:"+p.bg+";color:"+p.text+";font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;display:inline-block;"+(extraStyle||"")+"'>"+p.icon+" "+p.label+" ("+p.max+" séances)</span>";
+}
+
+/* Compte les séances validées (planning_seances + reservations actives) pour un conducteur.
+   Identification par : serial (prioritaire), sinon par nom complet normalisé. */
+function countSeancesConducteur(conducteur) {
+  var serial  = (conducteur.serial  || "").trim().toLowerCase();
+  var nomFull = ((conducteur.prenom || "") + " " + (conducteur.nom || "")).trim().toLowerCase();
+
+  var count = 0;
+  /* Séances planning */
+  for(var i = 0; i < seances.length; i++) {
+    var s = seances[i];
+    var sSerial = (s.serial || "").trim().toLowerCase();
+    var sNom    = ((s.prenom || "") + " " + (s.nom || "")).trim().toLowerCase();
+    if(serial && sSerial && serial === sSerial) { count++; continue; }
+    if(!serial && nomFull && sNom === nomFull)  { count++; }
+  }
+  /* Réservations élèves actives */
+  for(var j = 0; j < reservations.length; j++) {
+    var r = reservations[j];
+    if(r.statut === "annulee" || r.statut === "refusee") continue;
+    var rSerial = (r.serial || "").trim().toLowerCase();
+    var rNom    = ((r.prenom || "") + " " + (r.nom || r.nomComplet || "")).trim().toLowerCase();
+    if(serial && rSerial && serial === rSerial) { count++; continue; }
+    if(!serial && nomFull && rNom === nomFull)  { count++; }
+  }
+  return count;
+}
+
+/* Retourne { count, max, restant, bloque, pct, cls } pour un conducteur */
+function quotaInfo(conducteur) {
+  var count  = countSeancesConducteur(conducteur);
+  var packKey = conducteur.pack ? conducteur.pack.toLowerCase() : "";
+  var max    = packMax(packKey);
+  var restant = max < 0 ? 999 : Math.max(0, max - count);
+  var bloque  = max >= 0 && count >= max;
+  var pct     = max > 0 ? Math.min(100, Math.round(count / max * 100)) : 0;
+  var cls     = bloque ? "full" : (pct >= 80 ? "warn" : "ok");
+  return { count: count, max: max, restant: restant, bloque: bloque, pct: pct, cls: cls };
+}
+
+/* HTML d'une barre de quota compact (pour les listes) */
+function quotaBadgeHtml(conducteur) {
+  var q = quotaInfo(conducteur);
+  var packKey = conducteur.pack ? conducteur.pack.toLowerCase() : "";
+  var p = PACKS_CONFIG[packKey];
+  if(!p && !conducteur.pack) return "<span class=\"pack-badge pack-ok\" style=\"background:#f1f5f9;color:#64748b;\">Aucun pack</span>";
+  if(!p) return "<span class=\"pack-badge pack-ok\">"+escHtml(conducteur.pack)+"</span>";
+  var countTxt = q.max > 0 ? " · "+q.count+"/"+q.max : "";
+  return "<span class=\"pack-badge\" style=\"background:"+p.bg+";color:"+p.text+"\">"+p.icon+" "+p.label+countTxt+"</span>";
+}
+
+function planDateKey(d) {
+  var dd = d || planDate;
+  return dd.getFullYear() + "-" + (dd.getMonth()+1) + "-" + dd.getDate();
+}
+function fmtDateFr(d) {
+  var jours = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+  var mois  = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  return jours[d.getDay()]+" "+d.getDate()+" "+mois[d.getMonth()]+" "+d.getFullYear();
+}
+function today() {
+  var d = new Date();
+  return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+}
+function todayKey() {
+  var d = new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+/* ===== PIN ===== */
+window.pinPress = function(digit) {
+  if(pinValue.length >= 4) return;
+  pinValue += digit;
+  updatePinDots();
+  if(pinValue.length === 4) setTimeout(checkPin, 150);
+};
+window.pinDel = function() {
+  pinValue = pinValue.slice(0,-1);
+  updatePinDots();
+  document.getElementById("pin-error").textContent = "";
+};
+function updatePinDots() {
+  for(var i=0;i<4;i++){
+    document.getElementById("dot"+i).className = i < pinValue.length ? "pin-dot filled" : "pin-dot";
+  }
+}
+function checkPin() {
+  if(pinValue === PIN_ADMIN)         { currentRole="admin";    enterApp(); }
+  else if(pinValue === PIN_MONITEUR) { currentRole="moniteur"; enterApp(); }
+  else if(PIN_BUREAU && pinValue === PIN_BUREAU) { currentRole="bureau"; enterApp(); }
+  else {
+    document.getElementById("pin-error").textContent = "Code incorrect. Réessayez.";
+    pinValue = ""; updatePinDots();
+  }
+}
+function enterApp() {
+  document.getElementById("pin-screen").className = "";
+  document.getElementById("main-header").style.display = "flex";
+  document.getElementById("tab-bar").style.display    = "flex";
+  var isAdm = currentRole === "admin";
+  var isBur = currentRole === "bureau";
+  var badge = document.getElementById("role-badge");
+  badge.textContent = isAdm ? "Admin" : (isBur ? "Bureau" : "Moniteur V2");
+  badge.className   = "role-badge " + (isAdm ? "admin" : (isBur ? "bureau" : "moniteur"));
+  document.getElementById("tab-clients").style.display  = "";
+  document.getElementById("tab-params").style.display   = isAdm ? "" : "none";
+  document.getElementById("tab-dossiers").style.display = isAdm ? "" : "none";
+  document.getElementById("add-client-wrap").style.display = isAdm ? "block" : "none";
+  document.getElementById("import-wrap").style.display     = isAdm ? "block" : "none";
+  /* Bureau : planning en lecture seule, pas de tâches véhicules */
+  document.getElementById("add-seance-btn").style.display    = isBur ? "none" : "";
+  document.getElementById("vehicle-tasks-card").style.display = isBur ? "none" : "";
+  if(isAdm) {
+    setupParamsPage();
+    setupImport();
+  }
+  renderPlanning();
+  showUrgentPopup();
+}
+
+/* ===== FIREBASE LISTENERS ===== */
+function showSyncBar(on) {
+  document.getElementById("sync-bar").className = on ? "sync-bar on" : "sync-bar";
+}
+function flashConnBar() {
+  var cb = document.getElementById("conn-bar");
+  cb.className = "conn-bar on";
+  setTimeout(function(){ cb.className = "conn-bar"; }, 2000);
+}
+
+/* Cache des données clients (collection "clients") indexé par serial normalisé.
+   Permet d'obtenir le pack d'un conducteur même si planning_conducteurs ne l'a pas encore. */
+var clientsCache = {};
+
+/* =====================================================================
+   SYSTÈME DE VERSIONING / CACHE localStorage
+   ---------------------------------------------------------------------
+   Firestore : doc  config/cache_versions  { planning_seances: N, planning_conducteurs: N, clients: N }
+   localStorage :
+     pln_cv        → versions locales JSON  { planning_seances: N, ... }
+     pln_seances   → JSON des séances
+     pln_conduc    → JSON des conducteurs
+     pln_clients   → JSON des clients (cache)
+   Réservations : toujours onSnapshot (temps réel).
+   ===================================================================== */
+
+var CV_LS_KEY = "pln_cv";
+
+function cvGetLocal() {
+  try { return JSON.parse(localStorage.getItem(CV_LS_KEY) || "{}"); } catch(e) { return {}; }
+}
+
+function cvSetLocal(col, ver) {
+  var v = cvGetLocal(); v[col] = ver;
+  try { localStorage.setItem(CV_LS_KEY, JSON.stringify(v)); } catch(e) {}
+}
+
+function cvIsFresh(col, remoteVer) {
+  if(!remoteVer || remoteVer[col] === undefined) return false;
+  var local = cvGetLocal();
+  return local[col] !== undefined && local[col] === remoteVer[col];
+}
+
+async function cvLoadRemoteVersions() {
+  try {
+    var snap = await getDoc(doc(db, "config", "cache_versions"));
+    return snap.exists() ? snap.data() : null;
+  } catch(e) {
+    console.warn("cvLoadRemoteVersions:", e.message);
+    return null;
+  }
+}
+
+function enrichirConducteurs() {
+  for(var i = 0; i < conducteurs.length; i++) {
+    var sk = (conducteurs[i].serial || "").toLowerCase().trim();
+    if(sk && clientsCache[sk] && clientsCache[sk].pack && !conducteurs[i].pack)
+      conducteurs[i].pack = clientsCache[sk].pack;
+  }
+}
+
+async function fbFetchSeances(remoteVer) {
+  try {
+    var snap = await getDocs(collection(db, "planning_seances"));
+    seances = [];
+    snap.forEach(function(d){ var data=d.data(); data.id=d.id; seances.push(data); });
+    try { localStorage.setItem("pln_seances", JSON.stringify(seances)); } catch(e) {}
+    if(remoteVer && remoteVer["planning_seances"] !== undefined)
+      cvSetLocal("planning_seances", remoteVer["planning_seances"]);
+    console.log("🔥 seances depuis Firestore (" + seances.length + ")");
+  } catch(e) { console.warn("fbFetchSeances:", e.message); }
+}
+
+async function fbFetchConducteurs(remoteVer) {
+  try {
+    var snap = await getDocs(collection(db, "planning_conducteurs"));
+    conducteurs = [];
+    snap.forEach(function(d){ var data=d.data(); data.id=d.id; conducteurs.push(data); });
+    enrichirConducteurs();
+    try { localStorage.setItem("pln_conduc", JSON.stringify(conducteurs)); } catch(e) {}
+    if(remoteVer && remoteVer["planning_conducteurs"] !== undefined)
+      cvSetLocal("planning_conducteurs", remoteVer["planning_conducteurs"]);
+    console.log("🔥 conducteurs depuis Firestore (" + conducteurs.length + ")");
+  } catch(e) { console.warn("fbFetchConducteurs:", e.message); }
+}
+
+async function fbFetchClients(remoteVer) {
+  try {
+    var snap = await getDocs(collection(db, "clients"));
+    clientsCache = {};
+    snap.forEach(function(d){
+      var data = d.data();
+      var serialKey = (data.serial || "").toLowerCase().trim();
+      data._docId = d.id;
+      if(serialKey) clientsCache[serialKey] = data;
+    });
+    enrichirConducteurs();
+    try { localStorage.setItem("pln_clients", JSON.stringify(clientsCache)); } catch(e) {}
+    if(remoteVer && remoteVer["clients"] !== undefined)
+      cvSetLocal("clients", remoteVer["clients"]);
+    console.log("🔥 clients depuis Firestore (" + Object.keys(clientsCache).length + ")");
+  } catch(e) { console.warn("fbFetchClients:", e.message); }
+}
+
+async function fbLoadChangedCollections(remoteVer) {
+
+  /* Les 3 collections sont indépendantes entre elles → chargées en parallèle
+     au lieu d'une par une, pour diviser le temps de démarrage. */
+  var seancesTask = (async function() {
+    if(cvIsFresh("planning_seances", remoteVer)) {
+      try {
+        var c1 = JSON.parse(localStorage.getItem("pln_seances") || "[]");
+        if(c1.length > 0) { seances = c1; console.log("✅ seances depuis cache"); return; }
+        throw new Error("vide");
+      } catch(e) { await fbFetchSeances(remoteVer); }
+    } else {
+      await fbFetchSeances(remoteVer);
+    }
+  })();
+
+  var conducteursTask = (async function() {
+    if(cvIsFresh("planning_conducteurs", remoteVer)) {
+      try {
+        var c2 = JSON.parse(localStorage.getItem("pln_conduc") || "[]");
+        if(c2.length > 0) { conducteurs = c2; enrichirConducteurs(); console.log("✅ conducteurs depuis cache"); return; }
+        throw new Error("vide");
+      } catch(e) { await fbFetchConducteurs(remoteVer); }
+    } else {
+      await fbFetchConducteurs(remoteVer);
+    }
+  })();
+
+  var clientsTask = (async function() {
+    if(cvIsFresh("clients", remoteVer)) {
+      try {
+        var c3 = JSON.parse(localStorage.getItem("pln_clients") || "{}");
+        if(Object.keys(c3).length > 0) { clientsCache = c3; enrichirConducteurs(); console.log("✅ clients depuis cache"); return; }
+        throw new Error("vide");
+      } catch(e) { await fbFetchClients(remoteVer); }
+    } else {
+      await fbFetchClients(remoteVer);
+    }
+  })();
+
+  await Promise.all([seancesTask, conducteursTask, clientsTask]);
+}
+
+/* Invalide le cache d'une collection localement (à appeler après écriture) */
+window.cvInvalidate = function(col) {
+  var v = cvGetLocal(); delete v[col];
+  try { localStorage.setItem(CV_LS_KEY, JSON.stringify(v)); } catch(e) {}
+};
+
+/* Incrémente la version distante d'une collection dans Firestore,
+   pour notifier les autres appareils (admin, élèves) qu'ils doivent recharger.
+   Miroir exact de cvBumpVersion() côté admin. */
+async function cvBumpVersion(col) {
+  try {
+    var verRef = doc(db, "config", "cache_versions");
+    var snap = await getDoc(verRef);
+    var current = snap.exists() ? (snap.data()[col] || 0) : 0;
+    var currentGlobal = snap.exists() ? (snap.data()["global"] || 0) : 0;
+    var update = {};
+    update[col] = current + 1;
+    update["global"] = currentGlobal + 1;
+    await setDoc(verRef, update, { merge: true });
+    return update[col];
+  } catch(e) {
+    console.warn("cvBumpVersion:", e.message);
+    return null;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────── */
+
+async function startListeners() {
+  showSyncBar(true);
+
+  try {
+    /* Lancer la lecture des PINs et de la config nettoyage en parallèle — ne dépendent de rien d'autre */
+    var pinsPromise = loadPins();
+    var nettoyagePromise = loadNettoyageConfig();
+
+    /* 1. Lire les versions distantes */
+    var remoteVer = await cvLoadRemoteVersions();
+
+    /* 2. Charger les 3 collections statiques (cache si version ok, Firestore sinon) */
+    await fbLoadChangedCollections(remoteVer);
+
+    /* 2bis. Config nettoyage prête → vérifier/créer le blocage de la semaine + rappel veille */
+    await nettoyagePromise;
+    await ensureNettoyageBlock();
+    checkNettoyageRappel();
+
+    /* 3. App prête → afficher écran PIN */
+    if(!dbReady) {
+      dbReady = true;
+      await pinsPromise;
+      document.getElementById("app-loader").style.display = "none";
+      document.getElementById("pin-screen").className = "on";
+      renderCalendar();
+    }
+    showSyncBar(false);
+    if(currentRole) { flashConnBar(); renderPlanning(); renderClients(); }
+
+  } catch(err) {
+    console.error("Erreur démarrage:", err);
+    showSyncBar(false);
+    if(!dbReady) {
+      document.getElementById("loader-msg").style.display = "none";
+      var errEl = document.getElementById("loader-err");
+      if(errEl) {
+        errEl.style.display = "block";
+        errEl.textContent = "Impossible de se connecter à Firebase. Vérifiez votre connexion et rechargez la page.";
+      }
+    } else {
+      showToast("Erreur de connexion : " + err.message);
+    }
+  }
+
+  /* 3bis. Si un autre appareil (Admin) modifie "clients" (date d'examen, dépôt, pack...),
+     on recharge uniquement cette collection. Ignoré pour nos propres écritures. */
+  onSnapshot(doc(db, "config", "cache_versions"), function(snapshot) {
+    if(clientsSelfWrite || !snapshot.exists()) return;
+    var remote = snapshot.data() || {};
+    var local = cvGetLocal();
+    if(remote.clients !== undefined && local.clients !== remote.clients) {
+      fbFetchClients(remote).then(function() {
+        if(currentRole) { renderPlanning(); renderClients(); }
+      });
+    }
+  }, function(err) { console.warn("Version clients non suivie:", err.message); });
+
+  /* 4. Seules les réservations restent en onSnapshot (temps réel) */
+  onSnapshot(
+    collection(db, "reservations"),
+    function(snapshot) {
+      reservations = [];
+      snapshot.forEach(function(d){ var data=d.data(); data.id=d.id; reservations.push(data); });
+      if(currentRole) { renderCalendar(); renderPlanning(); }
+    },
+    function(err) {
+      console.warn("Réservations non disponibles:", err.message);
+    }
+  );
+}
+
+/* ===== SUIVI EXAMENS / ALERTES / TÂCHES =====
+   Source de données : clientsCache (collection "clients") + documents cochés (planning_conducteurs).
+   - Admin ET Moniteur : peuvent modifier la date d'examen.
+   - Admin seulement   : peut confirmer le dépôt du dossier (champ depotConfirme). */
+var clientsSelfWrite = false;
+
+function dayKeyToday() {
+  var n = new Date();
+  return n.getFullYear() + "-" + (n.getMonth() + 1) + "-" + n.getDate();
+}
+function examDateObj(s) {
+  if(!s) return null;
+  var p = String(s).split("-");
+  if(p.length !== 3) return null;
+  var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  return isNaN(d.getTime()) ? null : d;
+}
+function examDayDiff(s) {
+  var d = examDateObj(s);
+  if(!d) return null;
+  var n = new Date(); n.setHours(0, 0, 0, 0);
+  return Math.round((d.getTime() - n.getTime()) / 86400000);
+}
+function docsOkForSerial(serial) {
+  var key = (serial || "").toLowerCase().trim();
+  if(!key) return false;
+  for(var i = 0; i < conducteurs.length; i++) {
+    if((conducteurs[i].serial || "").toLowerCase().trim() === key) {
+      var docs = conducteurs[i].documents || {};
+      for(var j = 0; j < DOC_ITEMS.length; j++) { if(!docs[DOC_ITEMS[j].key]) return false; }
+      return true;
+    }
+  }
+  return false;
+}
+
+/* Écrit un ou plusieurs champs sur la fiche client (merge), avec annulation locale si Firestore refuse */
+function updateClientFields(serial, fields, okMsg) {
+  var key = (serial || "").toLowerCase().trim();
+  var client = clientsCache[key];
+  if(!client) { showToast("Fiche élève introuvable"); return; }
+  var docId = String(client._docId || client.id || client.serial || serial);
+  var previous = {};
+  Object.keys(fields).forEach(function(k) { previous[k] = client[k]; client[k] = fields[k]; });
+  clientsSelfWrite = true;
+  setDoc(doc(db, "clients", docId), fields, { merge: true }).then(function() {
+    return cvBumpVersion("clients");
+  }).then(function(newVer) {
+    if(newVer !== undefined && newVer !== null) cvSetLocal("clients", newVer);
+    try { localStorage.setItem("pln_clients", JSON.stringify(clientsCache)); } catch(e) {}
+    clientsSelfWrite = false;
+    showToast(okMsg);
+    renderExamFollowup();
+  }).catch(function(e) {
+    clientsSelfWrite = false;
+    Object.keys(previous).forEach(function(k) {
+      if(previous[k] === undefined) delete client[k]; else client[k] = previous[k];
+    });
+    showToast("Erreur d'enregistrement : " + e.message);
+    renderExamFollowup();
+  });
+}
+
+/* Élèves à suivre : en cours (ou repassage) avec examen à venir, examen passé à replanifier, ou sans date */
+function getExamRows() {
+  var rows = [];
+  Object.keys(clientsCache || {}).forEach(function(k) {
+    var c = clientsCache[k];
+    if(!c || c.statut === "reussi" || c.statut === "abandonne") return;
+    var diff = examDayDiff(c.exam);
+    if(diff === null) return; /* date d'examen non choisie → non affiché */
+    if(diff < 0) return; /* examen passé → non affiché */
+    rows.push({ c: c, diff: diff });
+  });
+  function rank(x) { return x.diff === null ? 100000 : (x.diff < 0 ? 50000 - x.diff : x.diff); }
+  rows.sort(function(a, b) { return rank(a) - rank(b); });
+  return rows;
+}
+
+function renderExamFollowup() {
+  var table = document.getElementById("exam-followup-table");
+  var alertsEl = document.getElementById("exam-followup-alerts");
+  var note = document.getElementById("exam-followup-note");
+  if(!table || !alertsEl) return;
+  if(currentRole !== "admin" && currentRole !== "bureau") return;
+  /* Ne pas redessiner pendant qu'une date est en cours de saisie (sélecteur de date ouvert) */
+  var ae = document.activeElement;
+  if(ae && ae.getAttribute && ae.getAttribute("data-exam-serial")) return;
+
+  var isAdmin = true; /* Admin et Bureau peuvent confirmer le dépôt */
+  var rows = getExamRows();
+  var urgent = rows.filter(function(x) {
+    return x.diff !== null && x.diff >= 0 && x.diff <= 10 && !x.c.depotConfirme;
+  });
+
+  if(note) {
+    note.textContent = "Vous pouvez modifier la date d'examen et confirmer le dépôt du dossier. Les candidats sans date d'examen ne sont pas affichés.";
+  }
+
+  var dismissKey = "achk_exam_alert_dismissed_" + dayKeyToday();
+  var dismissed = false;
+  try { dismissed = localStorage.getItem(dismissKey) === "1"; } catch(e) {}
+  if(urgent.length && !dismissed) {
+    var ah = "<div style=\"background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px\">";
+    ah += "<b>🚨 " + urgent.length + " dossier(s) non déposé(s) — examen dans 10 jours ou moins</b><div style=\"margin-top:4px\">";
+    ah += urgent.map(function(x) {
+      return escHtml((x.c.prenom || "") + " " + (x.c.nom || "")) + " — " + (x.diff === 0 ? "aujourd'hui" : "J-" + x.diff);
+    }).join("<br>");
+    ah += "</div><button class=\"btn btn-sm btn-gray\" style=\"margin-top:8px\" id=\"exam-alert-dismiss\">J'ai vu — masquer jusqu'à demain</button></div>";
+    alertsEl.innerHTML = ah;
+    var dbtn = document.getElementById("exam-alert-dismiss");
+    if(dbtn) dbtn.addEventListener("click", function() {
+      try { localStorage.setItem(dismissKey, "1"); } catch(e) {}
+      renderExamFollowup();
+    });
+  } else {
+    alertsEl.innerHTML = "";
+  }
+
+  if(rows.length === 0) {
+    table.innerHTML = "<div class=\"empty-seance\">Aucun élève à suivre</div>";
+    renderMonitorTaskTable(rows);
+    return;
+  }
+
+  var h = "<table style=\"width:100%;border-collapse:collapse;font-size:11px;min-width:520px\"><thead><tr style=\"text-align:left;color:var(--gray)\">";
+  h += "<th style=\"padding:7px 4px\">Élève</th><th style=\"padding:7px 4px\">Date examen</th><th style=\"padding:7px 4px\">Délai</th><th style=\"padding:7px 4px\">Documents</th><th style=\"padding:7px 4px\">Dépôt</th></tr></thead><tbody>";
+  rows.forEach(function(x, idx) {
+    var c = x.c;
+    var ok = docsOkForSerial(c.serial);
+    var depot = !!c.depotConfirme;
+    var red = x.diff !== null && x.diff >= 0 && x.diff <= 10 && !depot;
+    var delai;
+    if(x.diff === null) delai = "À planifier";
+    else if(x.diff < 0) delai = "Passé — à replanifier";
+    else if(x.diff === 0) delai = "Aujourd'hui";
+    else delai = "J-" + x.diff;
+    h += "<tr style=\"border-top:1px solid var(--border);" + (red ? "background:#fff1f2" : "") + "\">";
+    h += "<td style=\"padding:8px 4px;font-weight:700\">" + escHtml((c.prenom || "") + " " + (c.nom || ""));
+    h += "<div style=\"font-size:9px;color:var(--gray)\">" + escHtml(c.serial || "") + "</div></td>";
+    h += "<td style=\"padding:8px 4px\"><input type=\"date\" aria-label=\"Date examen\" value=\"" + escHtml(c.exam || "") + "\" data-exam-serial=\"" + escHtml(c.serial || "") + "\" style=\"min-width:125px;padding:6px;font-size:10px\"></td>";
+    h += "<td style=\"padding:8px 4px;font-weight:800;color:" + (red ? "#b91c1c" : "var(--blue)") + "\">" + delai + "</td>";
+    h += "<td style=\"padding:8px 4px;color:" + (ok ? "#15803d" : "#c2410c") + ";font-weight:700\">" + (ok ? "✓ Complets" : "Incomplets") + "</td>";
+    h += "<td style=\"padding:8px 4px;font-weight:700\">";
+    if(isAdmin) {
+      h += "<label style=\"display:flex;align-items:center;gap:6px;margin:0;text-transform:none;font-size:11px;color:" + (depot ? "#15803d" : "#b91c1c") + "\">";
+      h += "<input type=\"checkbox\" data-depot-serial=\"" + escHtml(c.serial || "") + "\" style=\"width:18px;height:18px;accent-color:var(--green);flex:none\"" + (depot ? " checked" : "") + ">";
+      h += (depot ? "Déposé" : "À déposer") + "</label>";
+    } else {
+      h += "<span style=\"color:" + (depot ? "#15803d" : "#b91c1c") + "\">" + (depot ? "✓ Déposé" : "À déposer") + "</span>";
+    }
+    h += "</td></tr>";
+  });
+  h += "</tbody></table>";
+  table.innerHTML = h;
+
+  var dateInputs = table.querySelectorAll("input[data-exam-serial]");
+  for(var i = 0; i < dateInputs.length; i++) {
+    dateInputs[i].addEventListener("change", function(ev) {
+      var inp = ev.target;
+      var val = inp.value;
+      var d = examDayDiff(val);
+      if(val && d !== null && d < 0 && !confirm("Cette date est dans le passé. Confirmer ?")) {
+        renderExamFollowup();
+        return;
+      }
+      updateClientFields(inp.getAttribute("data-exam-serial"), { exam: val || "" }, "Date d'examen enregistrée");
+    });
+  }
+  var depotInputs = table.querySelectorAll("input[data-depot-serial]");
+  for(var j = 0; j < depotInputs.length; j++) {
+    depotInputs[j].addEventListener("change", function(ev) {
+      var cb = ev.target;
+      updateClientFields(cb.getAttribute("data-depot-serial"), { depotConfirme: !!cb.checked }, cb.checked ? "Dépôt confirmé" : "Dépôt annulé");
+    });
+  }
+  renderMonitorTaskTable(rows);
+}
+
+var ROUTINE_TASKS = ["Contrôler l'état général des véhicules", "Vérifier pneus, feux et propreté", "Signaler toute anomalie mécanique à l'Admin"];
+
+function getRoutineDone() {
+  try {
+    var o = JSON.parse(localStorage.getItem("achk_routine") || "{}");
+    if(o.day === dayKeyToday() && o.done) return o.done;
+  } catch(e) {}
+  return {};
+}
+function setRoutineDone(idx, val) {
+  var done = getRoutineDone();
+  done[idx] = !!val;
+  try { localStorage.setItem("achk_routine", JSON.stringify({ day: dayKeyToday(), done: done })); } catch(e) {}
+}
+
+/* Examens à venir — carte du planning (Admin, Bureau, Moniteur) */
+function renderUpcomingExams() {
+  var el = document.getElementById("upcoming-exams-list");
+  if(!el) return;
+  var rows = getExamRows();
+  var cnt = document.getElementById("exams-count");
+  if(cnt) cnt.textContent = "(" + rows.length + ")";
+  if(!rows.length) { el.innerHTML = "<div class=\"empty-seance\">Aucun examen programmé</div>"; return; }
+  var jours = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+  var h = "";
+  rows.forEach(function(x, i) {
+    var c = x.c;
+    var d = examDateObj(c.exam);
+    var dtxt = jours[d.getDay()] + " " + ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + "/" + d.getFullYear();
+    var soon = x.diff <= 10;
+    var dl = x.diff === 0 ? "Aujourd'hui" : "J-" + x.diff;
+    h += "<div style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;" + (i ? "border-top:1px solid var(--border);" : "") + "\">";
+    h += "<div><div style=\"font-size:12px;font-weight:700\">" + escHtml(((c.prenom || "") + " " + (c.nom || "")).trim()) + "</div>";
+    h += "<div style=\"font-size:10px;color:var(--gray)\">" + dtxt + "</div></div>";
+    h += "<div style=\"font-size:11px;font-weight:800;white-space:nowrap;padding:4px 10px;border-radius:20px;background:" + (soon ? "#fee2e2" : "#dbeafe") + ";color:" + (soon ? "#b91c1c" : "var(--blue)") + "\">" + dl + "</div>";
+    h += "</div>";
+  });
+  el.innerHTML = h;
+}
+
+/* Tâches de dossier (Admin + Bureau) */
+function renderMonitorTaskTable(rows) {
+  var el = document.getElementById("exam-task-table");
+  if(!el) return;
+  var tasks = [];
+  (rows || []).forEach(function(x) {
+    var c = x.c;
+    if(x.diff === null || x.diff < 0) return;
+    var who = (c.prenom || "") + " " + (c.nom || "");
+    var prio = x.diff <= 10 ? "Urgent" : "À suivre";
+    if(!docsOkForSerial(c.serial)) tasks.push({ name: "Vérifier les pièces du dossier", who: who, prio: prio });
+    if(!c.depotConfirme) tasks.push({ name: "Déposer le dossier et confirmer", who: who, prio: prio });
+  });
+  var h = "<div style=\"font-weight:800;font-size:12px;margin-bottom:7px\">📝 Tâches dossiers</div>";
+  if(!tasks.length) {
+    h += "<div class=\"empty-seance\">Aucune tâche de dossier en attente</div>";
+  } else {
+    h += "<table style=\"width:100%;border-collapse:collapse;font-size:11px\"><tr style=\"text-align:left;color:var(--gray)\"><th style=\"padding:6px 4px\">Tâche</th><th style=\"padding:6px 4px\">Élève</th><th style=\"padding:6px 4px\">Priorité</th></tr>";
+    tasks.forEach(function(t) {
+      var clr = t.prio === "Urgent" ? "#b91c1c" : "var(--gray)";
+      h += "<tr style=\"border-top:1px solid var(--border)\"><td style=\"padding:7px 4px\">" + escHtml(t.name) + "</td><td style=\"padding:7px 4px\">" + escHtml(t.who) + "</td>";
+      h += "<td style=\"padding:7px 4px;font-weight:700;color:" + clr + "\">" + t.prio + "</td></tr>";
+    });
+    h += "</table>";
+  }
+  h += "<div style=\"font-size:10px;color:var(--gray);margin-top:5px\">Ces tâches sont calculées automatiquement (dates d'examen, documents, dépôt).</div>";
+  el.innerHTML = h;
+}
+
+/* Tâches véhicules (Moniteur + Admin) — se réinitialisent chaque jour */
+function renderVehicleTasks() {
+  var el = document.getElementById("vehicle-task-table");
+  if(!el) return;
+  var done = getRoutineDone();
+  var h = "<table style=\"width:100%;border-collapse:collapse;font-size:11px\">";
+  ROUTINE_TASKS.forEach(function(t, i) {
+    var d = !!done[i];
+    h += "<tr style=\"border-top:1px solid var(--border)" + (d ? ";opacity:.5" : "") + "\"><td style=\"padding:7px 4px\">";
+    h += "<label style=\"display:flex;align-items:center;gap:8px;margin:0;text-transform:none;font-size:11px;color:var(--text);font-weight:500\">";
+    h += "<input type=\"checkbox\" data-routine=\"" + i + "\" style=\"width:18px;height:18px;accent-color:var(--green);flex:none\"" + (d ? " checked" : "") + ">";
+    h += "<span" + (d ? " style=\"text-decoration:line-through\"" : "") + ">" + escHtml(t) + "</span></label></td>";
+    h += "<td style=\"padding:7px 4px;font-weight:700;color:var(--gray);text-align:right\">Quotidienne</td></tr>";
+  });
+  h += "</table><div style=\"font-size:10px;color:var(--gray);margin-top:5px\">Les tâches quotidiennes se réinitialisent chaque jour.</div>";
+  el.innerHTML = h;
+  var rc = el.querySelectorAll("input[data-routine]");
+  for(var i = 0; i < rc.length; i++) {
+    rc[i].addEventListener("change", function(ev) {
+      setRoutineDone(ev.target.getAttribute("data-routine"), ev.target.checked);
+      renderVehicleTasks();
+    });
+  }
+}
+
+/* ===== POP-UP TÂCHES URGENTES (à l'ouverture du planning) =====
+   Bureau/Admin : dossiers non déposés, pièces incomplètes (examen ≤ 10 j), examens passés à replanifier.
+   Moniteur     : candidats à préparer (examen ≤ 10 j). */
+function getUrgentTasks() {
+  var rows = getExamRows();
+  var out = [];
+  var office = currentRole === "admin" || currentRole === "bureau";
+  rows.forEach(function(x) {
+    var c = x.c;
+    var who = ((c.prenom || "") + " " + (c.nom || "")).trim();
+    var items = [];
+    if(office) {
+      if(x.diff < 0) items.push("Examen passé — replanifier la date");
+      if(x.diff >= 0 && x.diff <= 10) {
+        if(!c.depotConfirme) items.push("Dossier à déposer");
+        if(!docsOkForSerial(c.serial)) items.push("Pièces du dossier incomplètes");
+      }
+    } else if(x.diff >= 0 && x.diff <= 10) {
+      items.push("Préparer le candidat pour l'examen");
+    }
+    if(items.length) out.push({ who: who, diff: x.diff, items: items });
+  });
+  return out;
+}
+
+function showUrgentPopup() {
+  var pop = document.getElementById("urgent-popup");
+  if(!pop) return;
+  var list = getUrgentTasks();
+  if(!list.length) { pop.className = ""; return; }
+  var sub = document.getElementById("urgent-sub");
+  if(sub) sub.textContent = list.length + " candidat(s) concerné(s)";
+  var h = "";
+  list.forEach(function(u) {
+    var d = u.diff < 0 ? "Passé" : (u.diff === 0 ? "Aujourd'hui" : "J-" + u.diff);
+    h += "<div class=\"urgent-item\"><div class=\"urgent-item-top\"><span>" + escHtml(u.who) + "</span><span class=\"d\">" + d + "</span></div><ul>";
+    u.items.forEach(function(it) { h += "<li>" + escHtml(it) + "</li>"; });
+    h += "</ul></div>";
+  });
+  document.getElementById("urgent-body").innerHTML = h;
+  pop.className = "on";
+  var btn = document.getElementById("urgent-close-btn");
+  if(btn) btn.onclick = function() { pop.className = ""; };
+}
+
+/* ===== CALENDRIER ===== */
+window.shiftCal  = function(delta) { calStart.setDate(calStart.getDate()+delta); renderCalendar(); };
+window.selectDay = function(y,m,d) { planDate=new Date(y,m,d); renderCalendar(); renderPlanning(); };
+
+function renderCalendar() {
+  var grid    = document.getElementById("cal-grid");
+  var monthEl = document.getElementById("cal-month");
+  var lblEl   = document.getElementById("cal-date-lbl");
+  if(!grid) return;
+  var jours    = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+  var moisArr  = ["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
+  var now      = new Date();
+  var todayKey = now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
+  var selKey   = planDateKey();
+  var endDate  = new Date(calStart); endDate.setDate(endDate.getDate()+14);
+  var monthTxt = moisArr[calStart.getMonth()]+" "+calStart.getFullYear();
+  if(endDate.getMonth() !== calStart.getMonth())
+    monthTxt = moisArr[calStart.getMonth()]+" - "+moisArr[endDate.getMonth()]+" "+endDate.getFullYear();
+  monthEl.textContent = monthTxt;
+  if(lblEl) lblEl.textContent = fmtDateFr(planDate);
+  grid.innerHTML = "";
+  for(var i=0;i<15;i++){
+    var d    = new Date(calStart.getFullYear(), calStart.getMonth(), calStart.getDate()+i);
+    var key  = d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+    var count = 0;
+    for(var j=0;j<seances.length;j++){ if(seances[j].dateKey===key) count++; }
+    for(var j=0;j<reservations.length;j++){
+      var r=reservations[j];
+      if(r.dateKey===key && r.statut!=="annulee" && r.statut!=="refusee") count++;
+    }
+    var isToday = key===todayKey; var isSel = key===selKey;
+    var cell = document.createElement("div");
+    cell.className = "cal-day"+(isSel?" selected":(isToday?" today":""));
+    var dn  = document.createElement("div"); dn.className="cal-day-name";  dn.textContent=jours[d.getDay()];
+    var num = document.createElement("div"); num.className="cal-day-num";  num.textContent=d.getDate();
+    var dot = document.createElement("div"); dot.className="cal-day-dot";
+    if(count>0){ var s=document.createElement("span"); s.textContent=count; dot.appendChild(s); }
+    cell.appendChild(dn); cell.appendChild(num); cell.appendChild(dot);
+    (function(yr,mo,dy){ cell.onclick=function(){ selectDay(yr,mo,dy); }; })(d.getFullYear(),d.getMonth(),d.getDate());
+    grid.appendChild(cell);
+  }
+}
+
+/* ===== PLANNING ===== */
+function renderPlanning() {
+  if(!document.getElementById("v1-list")) return;
+  renderCalendar();
+  var key = planDateKey(); var v1=[]; var v2=[]; var v3=[];
+  for(var i=0;i<seances.length;i++){
+    if(seances[i].dateKey===key){
+      if(String(seances[i].voiture)==="1") v1.push(seances[i]); else if(String(seances[i].voiture)==="3") v3.push(seances[i]); else v2.push(seances[i]);
+    }
+  }
+  /* Ajouter les réservations élèves actives */
+  for(var i=0;i<reservations.length;i++){
+    var r=reservations[i];
+    if(r.dateKey===key && r.statut!=="annulee" && r.statut!=="refusee"){
+      var item = {
+        id: r.id,
+        dateKey: r.dateKey,
+        heure: r.heure || "",
+        voiture: r.voiture || "1",
+        prenom: r.prenom || "",
+        nom: r.nom || r.nomComplet || "",
+        serial: r.serial || "",
+        tel: r.tel || "",
+        isResa: true,
+        statut: r.statut
+      };
+      if(String(item.voiture) === "2") v2.push(item); else if(String(item.voiture) === "3") v3.push(item); else v1.push(item);
+    }
+  }
+  v1.sort(function(a,b){ return a.heure<b.heure?-1:1; });
+  v2.sort(function(a,b){ return a.heure<b.heure?-1:1; });
+  v3.sort(function(a,b){ return a.heure<b.heure?-1:1; });
+  document.getElementById("v1-count").textContent = "("+v1.length+" séance(s))";
+  document.getElementById("v2-count").textContent = "("+v2.length+" séance(s))";
+  var v3c = document.getElementById("v3-count"); if(v3c) v3c.textContent = "("+v3.length+" séance(s))";
+  renderSeanceList("v1-list", v1, "1");
+  renderSeanceList("v2-list", v2, "2");
+  renderSeanceList("v3-list", v3, "3");
+  renderUpcomingExams();
+  renderVehicleTasks();
+  renderExamFollowup();
+}
+
+/* Retrouve le pack d'un élève/conducteur pour affichage dans le calendrier des séances.
+   Priorité : clientsCache (serial), puis conducteurs (serial ou nom). */
+function packForItem(item) {
+  var serial = (item.serial || "").trim().toLowerCase();
+  if(serial && clientsCache[serial] && clientsCache[serial].pack) return clientsCache[serial].pack;
+  var nomFull = ((item.prenom || "") + " " + (item.nom || "")).trim().toLowerCase();
+  for(var i = 0; i < conducteurs.length; i++) {
+    var cc = conducteurs[i];
+    var ccSerial = (cc.serial || "").trim().toLowerCase();
+    if(serial && ccSerial && serial === ccSerial) return cc.pack || "";
+    if(!serial && nomFull) {
+      var ccNom = ((cc.prenom || "") + " " + (cc.nom || "")).trim().toLowerCase();
+      if(ccNom === nomFull) return cc.pack || "";
+    }
+  }
+  return "";
+}
+
+/* Retrouve la fiche client complète (clientsCache) pour un item de séance/réservation,
+   par N° Auth en priorité, sinon par nom complet. */
+function clientCacheForItem(item) {
+  var serial = (item.serial || "").trim().toLowerCase();
+  if(serial && clientsCache[serial]) return clientsCache[serial];
+  var nomFull = ((item.prenom || "") + " " + (item.nom || "")).trim().toLowerCase();
+  if(nomFull) {
+    var keys = Object.keys(clientsCache);
+    for(var i = 0; i < keys.length; i++) {
+      var cc = clientsCache[keys[i]];
+      var ccNom = ((cc.prenom || "") + " " + (cc.nom || "")).trim().toLowerCase();
+      if(ccNom && ccNom === nomFull) return cc;
+    }
+  }
+  return null;
+}
+
+/* Bloc HTML : reste à payer + dernière avance (avec date), pour affichage sur chaque séance/réservation */
+function paymentInfoHtml(item) {
+  var fcd = clientCacheForItem(item);
+  if(!fcd || !fcd.prix) return "";
+  var reste = getReste(fcd);
+  var lastAv = (fcd.avances && fcd.avances.length > 0) ? fcd.avances[fcd.avances.length - 1] : null;
+  var h = "<div style=\"margin-top:5px;background:white;border-radius:8px;padding:6px 9px;font-size:10px;\">";
+  h += "<div style=\"display:flex;justify-content:space-between;\"><span style=\"color:var(--gray);font-weight:600;\">Reste à payer</span>";
+  h += reste > 0 ? "<span style=\"color:var(--red);font-weight:800;\">"+fmtNum(reste)+" DH</span>" : "<span style=\"color:var(--green);font-weight:800;\">Soldé</span>";
+  h += "</div>";
+  if(lastAv) {
+    h += "<div style=\"display:flex;justify-content:space-between;margin-top:2px;\"><span style=\"color:var(--gray);font-weight:600;\">Dernière avance</span>";
+    h += "<span style=\"font-weight:700;\">"+fmtNum(lastAv.montant)+" DH le "+(lastAv.date||"")+"</span></div>";
+  }
+  h += "</div>";
+  return h;
+}
+
+/* Retrouve le conducteur (fiche candidat) correspondant à un item de séance/réservation,
+   par N° Auth en priorité, sinon par nom complet. */
+function conducteurForItem(item) {
+  var serial = (item.serial || "").trim().toLowerCase();
+  var nomFull = ((item.prenom || "") + " " + (item.nom || "")).trim().toLowerCase();
+  for(var i=0;i<conducteurs.length;i++){
+    var cc = conducteurs[i];
+    var ccSerial = (cc.serial || "").trim().toLowerCase();
+    if(serial && ccSerial && serial===ccSerial) return cc;
+    if(!serial && nomFull){
+      var ccNom = ((cc.prenom||"")+" "+(cc.nom||"")).trim().toLowerCase();
+      if(ccNom && ccNom===nomFull) return cc;
+    }
+  }
+  return null;
+}
+
+/* Bloc HTML repliable : checklist des documents fournis (contrat légalisé, photocopie CIN, photo),
+   cochable directement depuis le planning du jour. Stocké sur le conducteur (planning_conducteurs).
+   uid = identifiant unique du panneau repliable (pour ne pas mélanger deux instances affichées à la fois). */
+var DOC_ITEMS = [
+  { key:"contrat", label:"Contrat légalisé" },
+  { key:"cin",     label:"Photocopie CIN" },
+  { key:"photo",   label:"Photo" }
+];
+var openDocPanels = {};
+function documentsInfoHtml(c, uid) {
+  var docs = c.documents || {};
+  var allOk = true;
+  for(var i=0;i<DOC_ITEMS.length;i++){ if(!docs[DOC_ITEMS[i].key]) allOk = false; }
+  var panelId = "docpanel-"+uid;
+  var isOpen = !!openDocPanels[panelId];
+  var h = "<div style=\"margin-top:7px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:11px;\">";
+  h += "<div class=\"doc-toggle\" data-target=\""+panelId+"\" style=\"display:flex;justify-content:space-between;align-items:center;cursor:pointer;\">";
+  h += "<span style=\"color:var(--gray);font-weight:600;\">📄 Documents <span class=\"doc-caret-"+panelId+"\" style=\"font-size:9px;display:inline-block;transform:rotate("+(isOpen?"180deg":"0deg")+");\">▼</span></span>";
+  h += allOk ? "<span style=\"color:var(--green);font-weight:800;font-size:10px;\">&#10003; Complet</span>" : "<span style=\"color:var(--orange);font-weight:800;font-size:10px;\">Incomplet</span>";
+  h += "</div>";
+  h += "<div id=\""+panelId+"\" style=\"display:"+(isOpen?"block":"none")+";margin-top:6px;\">";
+  for(var i=0;i<DOC_ITEMS.length;i++){
+    var it = DOC_ITEMS[i];
+    var isChecked = !!docs[it.key];
+    var checked = isChecked ? " checked" : "";
+    var rowBg = isChecked ? "background:#dcfce7;border:1.5px solid #86efac;" : "background:white;border:1.5px solid var(--border);";
+    h += "<label style=\"display:flex;align-items:center;gap:9px;padding:8px 9px;margin-bottom:5px;border-radius:9px;cursor:pointer;transition:background .15s,border-color .15s;"+rowBg+"\">";
+    h += "<input type=\"checkbox\" class=\"doc-check\" data-cid=\""+c.id+"\" data-key=\""+it.key+"\" style=\"width:21px;height:21px;accent-color:var(--green);flex:none;\""+checked+">";
+    h += "<span style=\""+(isChecked?"color:#166534;font-weight:700;":"color:var(--gray);font-weight:500;")+"\">"+(isChecked?"✓ ":"")+it.label+"</span>";
+    h += "</label>";
+  }
+  h += "</div>";
+  h += "</div>";
+  return h;
+}
+
+/* Câble les panneaux repliables "Documents" et leurs cases à cocher dans un conteneur donné */
+function wireDocumentsPanels(el) {
+  var toggles = el.querySelectorAll(".doc-toggle");
+  for(var i=0;i<toggles.length;i++){
+    toggles[i].onclick = (function(tgl){
+      return function(){
+        var panelId = tgl.getAttribute("data-target");
+        var panel = document.getElementById(panelId);
+        if(!panel) return;
+        var nowOpen = panel.style.display !== "block";
+        panel.style.display = nowOpen ? "block" : "none";
+        openDocPanels[panelId] = nowOpen;
+        var carets = el.querySelectorAll(".doc-caret-"+panelId);
+        for(var j=0;j<carets.length;j++){ carets[j].style.transform = "rotate("+(nowOpen?"180deg":"0deg")+")"; }
+      };
+    })(toggles[i]);
+  }
+  var docChecks = el.querySelectorAll(".doc-check");
+  for(var i=0;i<docChecks.length;i++){
+    docChecks[i].onchange = (function(box){
+      return function(){ toggleDocument(box.getAttribute("data-cid"), box.getAttribute("data-key"), box.checked); };
+    })(docChecks[i]);
+  }
+}
+
+/* Coche/décoche un document pour un conducteur et sauvegarde dans Firestore (planning_conducteurs) */
+async function toggleDocument(id, key, value) {
+  var c = null;
+  for(var i=0;i<conducteurs.length;i++){ if(conducteurs[i].id===id){ c = conducteurs[i]; break; } }
+  if(!c) return;
+  if(!c.documents) c.documents = {};
+  var previous = !!c.documents[key];
+  c.documents[key] = value;
+  try {
+    await setDoc(doc(db,"planning_conducteurs",id), { documents: c.documents }, { merge:true });
+    cvInvalidate("planning_conducteurs");
+    try { localStorage.setItem("pln_conduc", JSON.stringify(conducteurs)); } catch(e) {}
+  } catch(e) {
+    c.documents[key] = previous;
+    showToast("Erreur: "+e.message);
+  }
+  renderPlanning();
+  if(document.getElementById("cl-list")) renderClients(clCurrentPage);
+}
+
+function renderSeanceList(elId, list, voiture) {
+  var el = document.getElementById(elId); if(!el) return;
+  if(list.length===0){ el.innerHTML="<div class=\"empty-seance\">Aucune séance prévue</div>"; return; }
+  var h = "";
+  for(var i=0;i<list.length;i++){
+    var s   = list[i];
+    var waN = "212"+(s.tel||"").replace(/^0/,"").replace(/\s/g,"");
+    var isResa = !!s.isResa;
+    var isNet  = !!s.isNettoyage;
+    var borderColor = isNet ? "#8b5cf6" : (isResa ? "var(--green)" : (voiture==="2" ? "var(--orange)" : (voiture==="3" ? "#7c3aed" : "var(--blue)")));
+    h += "<div class=\"seance-item"+(voiture==="2"?" v2":(voiture==="3"?" v3":""))+"\" style=\"border-left-color:"+borderColor+(isNet?";background:#f5f3ff;":"")+"\">";
+    h += "<div style=\"display:flex;justify-content:space-between;align-items:flex-start\">";
+    h += "<div style=\"flex:1\">";
+    var nomAff = isNet ? "🧹 Nettoyage voiture" : ((s.prenom||"") ? escHtml((s.prenom||"")+" "+(s.nom||"")) : escHtml(s.nom||""));
+    h += "<div style=\"display:flex;align-items:center;gap:6px\">";
+    h += "<div class=\"seance-heure\""+(isNet?" style=\"color:#7c3aed;\"":"")+">"+s.heure+"</div>";
+    if(isNet) h += "<span style=\"background:#ede9fe;color:#5b21b6;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;\">"+(s.duree||30)+" min</span>";
+    if(isResa) h += "<span style=\"background:#dcfce7;color:#166534;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;\">Réservation</span>";
+    if(s.statut==="en-attente") h += "<span style=\"background:#ffedd5;color:#9a3412;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px;\">En attente</span>";
+    h += "</div>";
+    h += "<div class=\"seance-nom\">"+nomAff+"</div>";
+    if(!isNet){
+      if(s.serial) h += "<div style=\"font-size:10px;font-weight:700;color:var(--blue);margin-top:1px;\">"+escHtml(s.serial)+"</div>";
+      if(s.ecole) h += "<div style=\"font-size:10px;font-weight:700;color:#92400e;margin-top:1px;\">🏫 "+escHtml(s.ecole)+"</div>";
+      var itemPack = packForItem(s);
+      if(itemPack) h += "<div style=\"margin-top:3px;\">"+packBadgeHtml(itemPack)+"</div>";
+      h += "<div class=\"seance-tel\">"+(s.tel||"")+"</div>";
+      h += paymentInfoHtml(s);
+      var itemConducteur = conducteurForItem(s);
+      if(itemConducteur) h += documentsInfoHtml(itemConducteur, elId+"-"+s.id);
+    }
+    h += "</div>";
+    h += "<div style=\"display:flex;flex-direction:column;gap:5px;align-items:flex-end\">";
+    if(!isNet && s.tel) h += "<a href=\"https://wa.me/"+waN+"\" target=\"_blank\" class=\"btn btn-wa btn-sm\">WA</a>";
+    var canEdit = !isResa && !isNet && ((currentRole==="admin") || (currentRole==="moniteur" && voiture==="3"));
+    var canAnnuler = isResa && currentRole==="admin";
+    var canDelNet = isNet && currentRole==="admin";
+    if(canEdit){
+      h += "<button class=\"btn btn-orange btn-sm\" id=\"edit-"+s.id+"\">Modif</button>";
+      h += "<button class=\"btn btn-red btn-sm\" id=\"del-"+s.id+"\">X</button>";
+    }
+    if(canAnnuler){
+      h += "<button class=\"btn btn-red btn-sm\" id=\"ann-"+s.id+"\">Annuler</button>";
+    }
+    if(canDelNet){
+      h += "<button class=\"btn btn-red btn-sm\" id=\"del-"+s.id+"\">X</button>";
+    }
+    h += "</div></div></div>";
+  }
+  el.innerHTML = h;
+  for(var i=0;i<list.length;i++){
+    (function(sid, voitNum, itemIsResa, itemIsNet){
+      if(itemIsResa){
+        var annBtn = document.getElementById("ann-"+sid);
+        if(annBtn) annBtn.onclick = function(){ annulerResa(sid); };
+      } else if(itemIsNet){
+        if(currentRole==="admin"){
+          var delNetBtn = document.getElementById("del-"+sid);
+          if(delNetBtn) delNetBtn.onclick = function(){ deleteSeance(sid); };
+        }
+      } else {
+        var canEdit2 = (currentRole==="admin") || (currentRole==="moniteur" && voitNum==="3");
+        if(canEdit2){
+          var editBtn = document.getElementById("edit-"+sid);
+          var delBtn  = document.getElementById("del-"+sid);
+          if(editBtn) editBtn.onclick = function(){ openEditSeance(sid); };
+          if(delBtn)  delBtn.onclick  = function(){ deleteSeance(sid); };
+        }
+      }
+    })(list[i].id, voiture, !!list[i].isResa, !!list[i].isNettoyage);
+  }
+  wireDocumentsPanels(el);
+}
+
+/* ===== AJOUTER UNE SÉANCE ===== */
+window.openAddSeance = function() {
+  var selDate = planDate;
+  var smm = (selDate.getMonth()+1)<10 ? "0"+(selDate.getMonth()+1) : ""+(selDate.getMonth()+1);
+  var sdd = selDate.getDate()<10 ? "0"+selDate.getDate() : ""+selDate.getDate();
+  var dateVal = selDate.getFullYear()+"-"+smm+"-"+sdd;
+
+  var h = "<h2 style=\"font-size:15px;font-weight:800;margin-bottom:14px\">Ajouter une séance</h2>";
+  h += "<div class=\"fg\">";
+  h += "<div><label>Rechercher un conducteur</label>";
+  h += "<input id=\"as-search\" placeholder=\"Tapez le nom ou N° Auth...\" oninput=\"filterConducteurs()\" autocomplete=\"off\">";
+  h += "<div id=\"as-list\" style=\"max-height:150px;overflow-y:auto;border:1.5px solid var(--border);border-radius:10px;margin-top:5px;display:none;background:white;\"></div>";
+  h += "<div id=\"as-sel\" style=\"display:none;background:#dbeafe;border-radius:8px;padding:8px 10px;margin-top:5px;font-size:12px;font-weight:700;color:#1e40af;\"></div></div>";
+  h += "<input type=\"hidden\" id=\"as-pack-hidden\">";
+  h += "<div><label>Ou entrer manuellement</label>";
+  h += "<div class=\"frow\">";
+  h += "<div><label>Prénom</label><input id=\"as-prenom\" placeholder=\"Prénom\"></div>";
+  h += "<div><label>Nom</label><input id=\"as-nom\" placeholder=\"Nom\"></div>";
+  h += "</div></div>";
+  h += "<div><label>N° Authentification</label><input id=\"as-serial\" placeholder=\"Ex: Ai6268\"></div>";
+  h += "<div><label>Téléphone</label><input type=\"tel\" id=\"as-tel\" placeholder=\"0661372227\"></div>";
+  h += "<div><label>Date</label><input type=\"date\" id=\"as-date\" value=\""+dateVal+"\"></div>";
+  h += "<div class=\"frow\">";
+  h += "<div><label>Heure</label><input type=\"time\" id=\"as-heure\" value=\"09:00\"></div>";
+  if(currentRole==="moniteur"){
+    h += "<div><label>Voiture</label><select id=\"as-voiture\"><option value=\"3\">Moto n°3</option></select></div>";
+  } else {
+    h += "<div><label>Voiture</label><select id=\"as-voiture\"><option value=\"3\">Moto n°3</option></select></div>";
+  }
+  h += "</div>";
+  h += "<div style=\"display:flex;gap:8px;margin-top:4px\">";
+  h += "<button class=\"btn btn-blue\" style=\"flex:1\" id=\"save-seance-btn\">Enregistrer</button>";
+  h += "<button class=\"btn btn-gray\" style=\"flex:1\" onclick=\"closeM()\">Annuler</button>";
+  h += "</div></div>";
+  document.getElementById("mcontent").innerHTML = h;
+  document.getElementById("mbg").className = "modal-bg on";
+  var saveBtn = document.getElementById("save-seance-btn");
+  if(saveBtn) saveBtn.onclick = function(){ saveSeance(); };
+};
+
+window.filterConducteurs = function() {
+  var q      = document.getElementById("as-search");
+  var listEl = document.getElementById("as-list");
+  if(!q||!listEl) return;
+  var val = q.value.toLowerCase().trim();
+  if(val.length===0){ listEl.style.display="none"; return; }
+  var filtered = conducteurs.filter(function(c){
+    return (c.nom||"").toLowerCase().indexOf(val)!==-1
+      || (c.prenom||"").toLowerCase().indexOf(val)!==-1
+      || (c.tel||"").indexOf(val)!==-1
+      || (c.serial||"").toLowerCase().indexOf(val)!==-1;
+  });
+  if(filtered.length===0){ listEl.style.display="none"; return; }
+  listEl.style.display = "block";
+  var h = "";
+  for(var i=0;i<filtered.length;i++){
+    var cf = filtered[i];
+    var nomAff = cf.prenom ? cf.prenom+" "+cf.nom : cf.nom;
+    var qi = quotaInfo(cf);
+    var bgColor = qi.bloque ? "#fef2f2" : "white";
+    var cursor  = qi.bloque ? "not-allowed" : "pointer";
+    h += "<div id=\"cond-"+i+"\" style=\"padding:10px 12px;cursor:"+cursor+";border-bottom:1px solid var(--border);font-size:13px;background:"+bgColor+"\">";
+    h += "<div style=\"display:flex;justify-content:space-between;align-items:flex-start\">";
+    h += "<div>";
+    h += "<div style=\"font-weight:700\">"+escHtml(nomAff||"")+"</div>";
+    if(cf.serial) h += "<div style=\"font-size:11px;color:var(--blue);font-weight:700;\">"+escHtml(cf.serial)+"</div>";
+    h += "<div style=\"font-size:11px;color:var(--gray)\">"+(cf.tel||"")+"</div>";
+    h += "</div>";
+    h += "<div>"+quotaBadgeHtml(cf)+"</div>";
+    h += "</div>";
+    if(qi.bloque) {
+      h += "<div style=\"font-size:10px;font-weight:800;color:#991b1b;margin-top:3px;\">⛔ Quota atteint ("+qi.count+"/"+qi.max+")</div>";
+    } else if(qi.max > 0) {
+      h += "<div class=\"quota-bar-wrap\"><div class=\"quota-bar quota-"+qi.cls+"\" style=\"width:"+qi.pct+"%\"></div></div>";
+    }
+    h += "</div>";
+  }
+  listEl.innerHTML = h;
+  for(var i=0;i<filtered.length;i++){
+    (function(c, qi2, idx){
+      var el  = document.getElementById("cond-"+idx);
+      if(!el) return;
+      if(qi2.bloque) {
+        /* Conducteur bloqué : clic désactivé */
+        el.onclick = function(e){ e.stopPropagation(); showToast("⛔ "+escHtml(c.prenom||c.nom)+" a atteint son quota de "+qi2.max+" séances !"); };
+        return;
+      }
+      el.onclick = function(){
+        var prenomInp = document.getElementById("as-prenom");
+        var nomInp    = document.getElementById("as-nom");
+        var serialInp = document.getElementById("as-serial");
+        var telInp    = document.getElementById("as-tel");
+        var packInp   = document.getElementById("as-pack-hidden");
+        var srch      = document.getElementById("as-search");
+        var selEl     = document.getElementById("as-sel");
+        var listEl2   = document.getElementById("as-list");
+        if(prenomInp) prenomInp.value = c.prenom||"";
+        if(nomInp)    nomInp.value    = c.nom||"";
+        if(serialInp) serialInp.value = c.serial||"";
+        if(telInp)    telInp.value    = c.tel||"";
+        if(packInp)   packInp.value   = c.pack||"";
+        if(srch)      srch.value      = "";
+        if(listEl2)   listEl2.style.display = "none";
+        var nomAff2 = c.prenom ? c.prenom+" "+c.nom : c.nom;
+        /* Afficher sélection avec info quota */
+        if(selEl){
+          selEl.style.display = "block";
+          var qi3 = quotaInfo(c);
+          var quotaTxt = qi3.max > 0 ? " · "+qi3.restant+" séance(s) restante(s) sur "+qi3.max : "";
+          selEl.innerHTML = "<strong>"+escHtml(nomAff2||"")+"</strong>"
+            + (c.serial ? " | "+escHtml(c.serial) : "")
+            + (c.tel ? " | "+(c.tel) : "")
+            + " <span style=\"color:#1e40af\">"+escHtml(packLabel(c.pack))+quotaTxt+"</span>";
+        }
+      };
+    })(filtered[i], quotaInfo(filtered[i]), i);
+  }
+};
+
+async function saveSeance() {
+  var prenom  = (document.getElementById("as-prenom") ? document.getElementById("as-prenom").value.trim() : "");
+  var nom     = (document.getElementById("as-nom")    ? document.getElementById("as-nom").value.trim()    : "");
+  var serial  = (document.getElementById("as-serial") ? document.getElementById("as-serial").value.trim() : "");
+  var tel     = (document.getElementById("as-tel")    ? document.getElementById("as-tel").value.trim()    : "");
+  var heure   = (document.getElementById("as-heure")  ? document.getElementById("as-heure").value         : "");
+  var voiture = (document.getElementById("as-voiture")? document.getElementById("as-voiture").value        : "1");
+  var dateInput = (document.getElementById("as-date") ? document.getElementById("as-date").value           : "");
+  var packHidden = (document.getElementById("as-pack-hidden") ? document.getElementById("as-pack-hidden").value : "");
+  if(!nom && !prenom){ showToast("Entrez au moins un nom"); return; }
+  if(!heure){ showToast("Entrez une heure"); return; }
+
+  /* ===== VÉRIFICATION DU QUOTA PACK ===== */
+  /* Chercher le conducteur dans la liste par serial ou nom */
+  var conducteurTrouve = null;
+  var serialNorm = serial.trim().toLowerCase();
+  var nomNormCheck = (prenom + " " + nom).trim().toLowerCase();
+  for(var ci = 0; ci < conducteurs.length; ci++) {
+    var cc = conducteurs[ci];
+    var ccSerial = (cc.serial || "").trim().toLowerCase();
+    var ccNom    = ((cc.prenom || "") + " " + (cc.nom || "")).trim().toLowerCase();
+    if(serialNorm && ccSerial && serialNorm === ccSerial) { conducteurTrouve = cc; break; }
+    if(!serialNorm && nomNormCheck && ccNom === nomNormCheck) { conducteurTrouve = cc; break; }
+  }
+  /* Si conducteur trouvé avec pack, vérifier le quota */
+  if(conducteurTrouve && conducteurTrouve.pack) {
+    var qCheck = quotaInfo(conducteurTrouve);
+    if(qCheck.bloque) {
+      showToast("⛔ " + escHtml((conducteurTrouve.prenom||"") + " " + (conducteurTrouve.nom||"")).trim()
+        + " a atteint son quota de " + qCheck.max + " séances (Pack: " + packLabel(conducteurTrouve.pack) + ")");
+      return;
+    }
+  }
+  /* Si pack renseigné manuellement via as-pack-hidden (sélection depuis liste) */
+  if(!conducteurTrouve && packHidden) {
+    var maxCheck = packMax(packHidden);
+    if(maxCheck >= 0) {
+      /* Compter les séances par serial/nom manuellement */
+      var countCheck = 0;
+      var snorm = serial.trim().toLowerCase();
+      var nnorm = (prenom + " " + nom).trim().toLowerCase();
+      for(var si = 0; si < seances.length; si++) {
+        var ss = seances[si];
+        if(snorm && (ss.serial||"").trim().toLowerCase() === snorm) { countCheck++; continue; }
+        if(!snorm && nnorm && ((ss.prenom||"")+" "+(ss.nom||"")).trim().toLowerCase() === nnorm) countCheck++;
+      }
+      for(var ri = 0; ri < reservations.length; ri++) {
+        var rr = reservations[ri];
+        if(rr.statut==="annulee"||rr.statut==="refusee") continue;
+        if(snorm && (rr.serial||"").trim().toLowerCase() === snorm) { countCheck++; continue; }
+        if(!snorm && nnorm && ((rr.prenom||"")+" "+(rr.nom||rr.nomComplet||"")).trim().toLowerCase() === nnorm) countCheck++;
+      }
+      if(countCheck >= maxCheck) {
+        showToast("⛔ Quota atteint : " + countCheck + "/" + maxCheck + " séances (" + packLabel(packHidden) + ")");
+        return;
+      }
+    }
+  }
+  /* ============================================ */
+
+  var dKey = planDateKey();
+  if(dateInput){ var dp=dateInput.split("-"); dKey=parseInt(dp[0])+"-"+parseInt(dp[1])+"-"+parseInt(dp[2]); }
+
+  /* Normaliser l'heure au format HH:MM */
+  var heureNorm = heure.length === 5 ? heure : heure.substring(0,5);
+
+  /* Vérification doublon via slot avant d'écrire */
+  var slotId = dKey+"_"+heureNorm+"_"+voiture;
+  var slotRef = doc(db,"slots",slotId);
+
+  closeM();
+  showToast("Vérification du créneau...");
+
+  try {
+    var seanceDocRef = null;
+
+    await runTransaction(db, async function(transaction) {
+      var slotSnap = await transaction.get(slotRef);
+
+      /* Slot déjà pris et pas libéré → bloquer */
+      if(slotSnap.exists() && slotSnap.data().statut !== "annulee" && slotSnap.data().statut !== "refusee") {
+        throw new Error("SLOT_PRIS");
+      }
+
+      /* Créer la séance */
+      seanceDocRef = doc(collection(db,"planning_seances"));
+      transaction.set(seanceDocRef, {
+        prenom:prenom, nom:nom, serial:serial, tel:tel,
+        heure:heureNorm, voiture:voiture, dateKey:dKey, createdAt:today()
+      });
+
+      /* Verrouiller le slot */
+      transaction.set(slotRef, {
+        statut:    "validee",
+        source:    currentRole || "admin",
+        nom:       nom, prenom:prenom, serial:serial,
+        dateKey:   dKey, heure:heureNorm, voiture:voiture,
+        seanceId:  seanceDocRef.id,
+        lockedAt:  today()
+      });
+    });
+
+    /* Mise à jour locale immédiate — évite un rechargement complet depuis Firestore */
+    seances.push({
+      id: seanceDocRef.id,
+      prenom: prenom, nom: nom, serial: serial, tel: tel,
+      heure: heureNorm, voiture: voiture, dateKey: dKey, createdAt: today()
+    });
+    cvInvalidate("planning_seances");
+    cvBumpVersion("planning_seances");
+    renderPlanning();
+    showToast("✅ Séance ajoutée !");
+  } catch(e) {
+    if(e.message === "SLOT_PRIS") {
+      showToast("⛔ Créneau déjà pris pour cette voiture !");
+    } else {
+      showToast("Erreur: "+e.message);
+      console.error(e);
+    }
+  }
+}
+
+/* ===== MODIFIER UNE SÉANCE ===== */
+function openEditSeance(id) {
+  var s = null;
+  for(var i=0;i<seances.length;i++){ if(seances[i].id===id){ s=seances[i]; break; } }
+  if(!s) return;
+  var dParts = (s.dateKey||"").split("-");
+  var yrR = dParts[0]||"";
+  var moR = dParts[1] ? (dParts[1].length<2?"0"+dParts[1]:dParts[1]) : "";
+  var dyR = dParts[2] ? (dParts[2].length<2?"0"+dParts[2]:dParts[2]) : "";
+  var dateVal = yrR+"-"+moR+"-"+dyR;
+  var h = "<h2 style=\"font-size:15px;font-weight:800;margin-bottom:14px\">Modifier la séance</h2>";
+  h += "<div class=\"fg\">";
+  h += "<div class=\"frow\">";
+  h += "<div><label>Prénom</label><input id=\"es-prenom\" value=\""+escHtml(s.prenom||"")+"\"></div>";
+  h += "<div><label>Nom</label><input id=\"es-nom\" value=\""+escHtml(s.nom||"")+"\"></div>";
+  h += "</div>";
+  h += "<div><label>N° Authentification</label><input id=\"es-serial\" value=\""+escHtml(s.serial||"")+"\"></div>";
+  h += "<div><label>Téléphone</label><input type=\"tel\" id=\"es-tel\" value=\""+(s.tel||"")+"\"></div>";
+  h += "<div><label>Date</label><input type=\"date\" id=\"es-date\" value=\""+dateVal+"\"></div>";
+  h += "<div class=\"frow\">";
+  h += "<div><label>Heure</label><input type=\"time\" id=\"es-heure\" value=\""+s.heure+"\"></div>";
+  if(currentRole==="moniteur"){
+    h += "<div><label>Voiture</label><select id=\"es-voiture\"><option value=\"3\">Moto n°3</option></select></div>";
+  } else {
+    h += "<div><label>Voiture</label><select id=\"es-voiture\"><option value=\"3\">Moto n°3</option></select></div>";
+  }
+  h += "</div>";
+  h += "<div style=\"display:flex;gap:8px;margin-top:4px\">";
+  h += "<button class=\"btn btn-blue\" style=\"flex:1\" id=\"save-edit-btn\">Enregistrer</button>";
+  h += "<button class=\"btn btn-gray\" style=\"flex:1\" onclick=\"closeM()\">Annuler</button>";
+  h += "</div></div>";
+  document.getElementById("mcontent").innerHTML = h;
+  document.getElementById("mbg").className = "modal-bg on";
+  var saveBtn = document.getElementById("save-edit-btn");
+  if(saveBtn) saveBtn.onclick = function(){ saveEditSeance(id); };
+}
+
+async function saveEditSeance(id) {
+  var prenom  = document.getElementById("es-prenom").value.trim();
+  var nom     = document.getElementById("es-nom").value.trim();
+  var serial  = document.getElementById("es-serial").value.trim();
+  var tel     = document.getElementById("es-tel").value.trim();
+  var heure   = document.getElementById("es-heure").value;
+  var voiture = document.getElementById("es-voiture").value;
+  var dateInput = document.getElementById("es-date").value;
+  if(!nom && !prenom){ showToast("Entrez au moins un nom"); return; }
+  if(!heure){ showToast("Heure obligatoire"); return; }
+  var dKey = "";
+  if(dateInput){ var dp=dateInput.split("-"); dKey=parseInt(dp[0])+"-"+parseInt(dp[1])+"-"+parseInt(dp[2]); }
+
+  var heureNorm = heure.length === 5 ? heure : heure.substring(0,5);
+
+  /* Trouver l'ancienne séance pour libérer son slot si créneau/voiture change */
+  var ancienne = null;
+  for(var i=0;i<seances.length;i++){ if(seances[i].id===id){ ancienne=seances[i]; break; } }
+  var ancienSlotId = ancienne ? ancienne.dateKey+"_"+(ancienne.heure||"").substring(0,5)+"_"+ancienne.voiture : null;
+  var nouveauSlotId = dKey+"_"+heureNorm+"_"+voiture;
+  var slotChange = ancienSlotId !== nouveauSlotId;
+
+  closeM();
+  showToast("Vérification du créneau...");
+
+  try {
+    await runTransaction(db, async function(transaction) {
+      /* Si le créneau change, vérifier que le nouveau slot est libre */
+      if(slotChange) {
+        var newSlotSnap = await transaction.get(doc(db,"slots",nouveauSlotId));
+        if(newSlotSnap.exists() && newSlotSnap.data().statut !== "annulee" && newSlotSnap.data().statut !== "refusee") {
+          throw new Error("SLOT_PRIS");
+        }
+        /* Libérer l'ancien slot */
+        if(ancienSlotId) {
+          transaction.set(doc(db,"slots",ancienSlotId), { statut:"annulee", libereAt:today() }, { merge:true });
+        }
+      }
+      /* Mettre à jour la séance */
+      transaction.set(doc(db,"planning_seances",id),{
+        prenom:prenom, nom:nom, serial:serial, tel:tel,
+        heure:heureNorm, voiture:voiture, dateKey:dKey, updatedAt:today()
+      });
+      /* Verrouiller le nouveau slot */
+      transaction.set(doc(db,"slots",nouveauSlotId), {
+        statut:"validee", source:currentRole||"admin",
+        nom:nom, prenom:prenom, serial:serial,
+        dateKey:dKey, heure:heureNorm, voiture:voiture,
+        seanceId:id, lockedAt:today()
+      });
+    });
+    /* Mise à jour locale immédiate dans seances[] */
+    for(var k=0;k<seances.length;k++){
+      if(seances[k].id===id){
+        seances[k].prenom=prenom; seances[k].nom=nom; seances[k].serial=serial;
+        seances[k].tel=tel; seances[k].heure=heureNorm;
+        seances[k].voiture=voiture; seances[k].dateKey=dKey;
+        break;
+      }
+    }
+    cvInvalidate("planning_seances");
+    cvBumpVersion("planning_seances");
+    renderPlanning();
+    showToast("✅ Séance modifiée !");
+  } catch(e) {
+    if(e.message === "SLOT_PRIS") {
+      showToast("⛔ Créneau déjà pris pour cette voiture !");
+    } else {
+      showToast("Erreur: "+e.message);
+      console.error(e);
+    }
+  }
+}
+
+async function deleteSeance(id) {
+  if(!confirm("Supprimer cette séance ?")) return;
+  /* Trouver la séance pour libérer son slot */
+  var seance = null;
+  for(var i=0;i<seances.length;i++){ if(seances[i].id===id){ seance=seances[i]; break; } }
+  try {
+    if(seance) {
+      var slotId = seance.dateKey+"_"+(seance.heure||"").substring(0,5)+"_"+seance.voiture;
+      await runTransaction(db, async function(transaction) {
+        transaction.delete(doc(db,"planning_seances",id));
+        transaction.set(doc(db,"slots",slotId), { statut:"annulee", libereAt:today() }, { merge:true });
+      });
+    } else {
+      await deleteDoc(doc(db,"planning_seances",id));
+    }
+    /* Retrait local immédiat */
+    seances = seances.filter(function(s){ return s.id !== id; });
+    cvInvalidate("planning_seances");
+    cvBumpVersion("planning_seances");
+    renderPlanning();
+    showToast("Séance supprimée");
+  } catch(e){ showToast("Erreur: "+e.message); console.error(e); }
+}
+
+async function annulerResa(id) {
+  if(!confirm("Annuler cette réservation élève ?")) return;
+  try {
+    var resaRef = doc(db, "reservations", id);
+    /* Récupérer la réservation pour connaître le slotId avant de l'annuler */
+    var resaSnap = await getDoc(resaRef);
+    var resaData = resaSnap.exists() ? resaSnap.data() : null;
+    await runTransaction(db, async function(transaction) {
+      transaction.set(resaRef, { statut: "annulee" }, { merge: true });
+      /* Libérer le slot correspondant pour qu'il soit à nouveau réservable */
+      if(resaData && resaData.dateKey && resaData.heure && resaData.voiture) {
+        var slotId = resaData.dateKey + "_" + (resaData.heure||"").substring(0,5) + "_" + resaData.voiture;
+        transaction.set(doc(db,"slots",slotId), { statut:"annulee", libereAt:today() }, { merge:true });
+      }
+    });
+    showToast("Réservation annulée");
+  } catch(e){ showToast("Erreur: "+e.message); console.error(e); }
+}
+
+/* ===== CONDUCTEURS ===== */
+var clCurrentPage = 1;
+var CL_PER_PAGE   = 10;
+
+window.renderClients = function(page) {
+  var q   = document.getElementById("cl-search");
+  var val = q ? q.value.toLowerCase() : "";
+  var el  = document.getElementById("cl-list");    if(!el) return;
+  var pgEl= document.getElementById("cl-pagination"); 
+
+  /* Reset page à 1 si nouvelle recherche */
+  if(page === undefined) { clCurrentPage = 1; } else { clCurrentPage = page; }
+
+  var list = conducteurs.filter(function(c){
+    return !val
+      || (c.prenom||"").toLowerCase().indexOf(val)!==-1
+      || (c.nom||"").toLowerCase().indexOf(val)!==-1
+      || (c.tel||"").indexOf(val)!==-1
+      || (c.serial||"").toLowerCase().indexOf(val)!==-1;
+  });
+
+  if(list.length===0){
+    el.innerHTML = "<div style=\"text-align:center;padding:20px;color:var(--gray);font-size:13px\">Aucun conducteur</div>";
+    if(pgEl) pgEl.innerHTML = "";
+    return;
+  }
+
+  var totalPages = Math.ceil(list.length / CL_PER_PAGE);
+  if(clCurrentPage > totalPages) clCurrentPage = totalPages;
+  var start = (clCurrentPage-1) * CL_PER_PAGE;
+  var page_list = list.slice(start, start + CL_PER_PAGE);
+
+  var h = "";
+  for(var i=0;i<page_list.length;i++){
+    var c = page_list[i];
+    var qi = quotaInfo(c);
+    var borderLeft = qi.bloque ? "3px solid var(--red)" : (qi.cls==="warn" ? "3px solid var(--orange)" : "none");
+    h += "<div class=\"client-item\" style=\"border-left:"+borderLeft+";\">";
+    h += "<div style=\"flex:1\">";
+    h += "<div class=\"client-nom\">"+(c.prenom ? escHtml(c.prenom)+" " : "")+escHtml(c.nom||"")+"</div>";
+    h += "<div style=\"font-size:11px;color:var(--blue);font-weight:700;margin-top:2px;\">N° Auth : "+(c.serial||"—")+"</div>";
+    h += "<div class=\"client-tel\">"+(c.tel||"")+"</div>";
+    /* Pack & quota */
+    if(c.pack) {
+      h += "<div style=\"margin-top:6px;\">"+quotaBadgeHtml(c)+"</div>";
+      if(qi.max > 0) {
+        h += "<div class=\"quota-bar-wrap\" style=\"margin-top:4px;\"><div class=\"quota-bar quota-"+qi.cls+"\" style=\"width:"+qi.pct+"%\"></div></div>";
+        if(qi.bloque) h += "<div style=\"font-size:10px;font-weight:800;color:#991b1b;margin-top:2px;\">⛔ Quota atteint</div>";
+        else h += "<div style=\"font-size:10px;color:var(--gray);margin-top:2px;\">"+qi.restant+" séance(s) restante(s)</div>";
+      }
+    }
+    h += documentsInfoHtml(c, "cl-"+c.id);
+    /* Infos paiement (visibles pour admin ET moniteur) : reste à payer + dernière avance */
+    var fcd = clientsCache[((c.serial||"").toLowerCase().trim())] || null;
+    if(fcd && fcd.prix) {
+      var reste = getReste(fcd);
+      var lastAv = (fcd.avances && fcd.avances.length > 0) ? fcd.avances[fcd.avances.length - 1] : null;
+      h += "<div style=\"margin-top:7px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:11px;\">";
+      h += "<div style=\"display:flex;justify-content:space-between;\"><span style=\"color:var(--gray);font-weight:600;\">Reste à payer</span>";
+      h += reste > 0 ? "<span style=\"color:var(--red);font-weight:800;\">"+fmtNum(reste)+" DH</span>" : "<span style=\"color:var(--green);font-weight:800;\">Soldé</span>";
+      h += "</div>";
+      if(lastAv) {
+        h += "<div style=\"display:flex;justify-content:space-between;margin-top:3px;\"><span style=\"color:var(--gray);font-weight:600;\">Dernière avance</span>";
+        h += "<span style=\"font-weight:700;\">"+fmtNum(lastAv.montant)+" DH le "+(lastAv.date||"")+"</span></div>";
+      }
+      h += "</div>";
+    }
+    h += "</div>";
+    h += "<div style=\"display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:120px\">";
+    h += "<a href=\"tel:"+(c.tel||"")+"\" class=\"btn btn-green btn-sm\">Appel</a>";
+    if(currentRole==="admin" || currentRole==="moniteur" || currentRole==="bureau") {
+      h += "<button class=\"btn btn-blue btn-sm\" id=\"attest-"+c.id+"\">Attestation</button>";
+      h += "<button class=\"btn btn-green btn-sm\" id=\"contrat-"+c.id+"\">Contrat</button>";
+      h += "<button class=\"btn btn-orange btn-sm\" id=\"fiche-"+c.id+"\">Fiche</button>";
+    }
+    if(currentRole==="admin") {
+      h += "<button class=\"btn btn-orange btn-sm\" id=\"editpack-"+c.id+"\">Pack</button>";
+      h += "<button class=\"btn btn-red btn-sm\" id=\"delc-"+c.id+"\">X</button>";
+    }
+    h += "</div></div>";
+  }
+  el.innerHTML = h;
+  wireDocumentsPanels(el);
+
+  for(var i=0;i<page_list.length;i++){
+    (function(cid){
+      var attestBtn = document.getElementById("attest-"+cid);
+      if(attestBtn) attestBtn.onclick = function(){ printAttestation(cid); };
+      var contratBtn = document.getElementById("contrat-"+cid);
+      if(contratBtn) contratBtn.onclick = function(){ printContrat(cid); };
+      var ficheBtn = document.getElementById("fiche-"+cid);
+      if(ficheBtn) ficheBtn.onclick = function(){ printFiche(cid); };
+    })(page_list[i].id);
+  }
+
+  if(currentRole==="admin"){
+    for(var i=0;i<page_list.length;i++){
+      (function(cid, cdata){
+        var btn = document.getElementById("delc-"+cid);
+        if(btn) btn.onclick = function(){ deleteClient(cid); };
+        var packBtn = document.getElementById("editpack-"+cid);
+        if(packBtn) packBtn.onclick = function(){ openEditPack(cid, cdata); };
+      })(page_list[i].id, page_list[i]);
+    }
+  }
+
+  /* Pagination */
+  if(pgEl){
+    if(totalPages <= 1){ pgEl.innerHTML = ""; return; }
+    var ph = "";
+    ph += "<button class=\"pg-btn\" id=\"pg-prev\">&#9664;</button>";
+    for(var p=1;p<=totalPages;p++){
+      ph += "<button class=\"pg-btn"+(p===clCurrentPage?" on":"")+"\" id=\"pg-"+p+"\">"+p+"</button>";
+    }
+    ph += "<button class=\"pg-btn\" id=\"pg-next\">&#9654;</button>";
+    ph += "<span class=\"pg-info\">"+list.length+" conducteur(s)</span>";
+    pgEl.innerHTML = ph;
+
+    var prevBtn = document.getElementById("pg-prev");
+    var nextBtn = document.getElementById("pg-next");
+    if(prevBtn){ prevBtn.disabled = clCurrentPage===1; prevBtn.onclick = function(){ renderClients(clCurrentPage-1); }; }
+    if(nextBtn){ nextBtn.disabled = clCurrentPage===totalPages; nextBtn.onclick = function(){ renderClients(clCurrentPage+1); }; }
+    for(var p=1;p<=totalPages;p++){
+      (function(pn){
+        var pb = document.getElementById("pg-"+pn);
+        if(pb) pb.onclick = function(){ renderClients(pn); };
+      })(p);
+    }
+  }
+};
+
+window.openAddClient = function() {
+  var h = "<h2 style=\"font-size:15px;font-weight:800;margin-bottom:14px\">Nouveau conducteur</h2>";
+  h += "<div class=\"fg\">";
+  h += "<div class=\"frow\">";
+  h += "<div><label>Prénom *</label><input id=\"nc-prenom\" placeholder=\"Prénom\"></div>";
+  h += "<div><label>Nom *</label><input id=\"nc-nom\" placeholder=\"Nom\"></div>";
+  h += "</div>";
+  h += "<div><label>N° Authentification</label><input id=\"nc-serial\" placeholder=\"Ex: Ai6268\"></div>";
+  h += "<div><label>Téléphone</label><input type=\"tel\" id=\"nc-tel\" placeholder=\"0661372227\"></div>";
+  h += "<div><label>Pack de formation</label><select id=\"nc-pack\">";
+  h += "<option value=\"\">— Aucun pack —</option>";
+  var packKeys = Object.keys(PACKS_CONFIG);
+  for(var pk=0;pk<packKeys.length;pk++){
+    var pki = PACKS_CONFIG[packKeys[pk]];
+    h += "<option value=\""+escHtml(packKeys[pk])+"\">"+pki.icon+" "+escHtml(pki.label)+" ("+pki.max+" séances)</option>";
+  }
+  h += "</select></div>";
+  h += "<div style=\"display:flex;gap:8px;margin-top:4px\">";
+  h += "<button class=\"btn btn-blue\" style=\"flex:1\" id=\"save-client-btn\">Enregistrer</button>";
+  h += "<button class=\"btn btn-gray\" style=\"flex:1\" onclick=\"closeM()\">Annuler</button>";
+  h += "</div></div>";
+  document.getElementById("mcontent").innerHTML = h;
+  document.getElementById("mbg").className = "modal-bg on";
+  var btn = document.getElementById("save-client-btn");
+  if(btn) btn.onclick = function(){ saveClient(); };
+};
+
+async function saveClient() {
+  var prenom = document.getElementById("nc-prenom").value.trim();
+  var nom    = document.getElementById("nc-nom").value.trim();
+  var serial = document.getElementById("nc-serial").value.trim();
+  var tel    = document.getElementById("nc-tel").value.trim();
+  var pack   = document.getElementById("nc-pack") ? document.getElementById("nc-pack").value : "";
+  if(!prenom && !nom){ showToast("Entrez au moins un nom"); return; }
+  closeM();
+  showToast("Enregistrement...");
+  try {
+    var docData = { prenom:prenom, nom:nom, serial:serial, tel:tel, createdAt:today() };
+    if(pack) docData.pack = pack;
+    var newRef = await addDoc(collection(db,"planning_conducteurs"), docData);
+    /* Mise à jour locale immédiate */
+    docData.id = newRef.id;
+    conducteurs.push(docData);
+    cvInvalidate("planning_conducteurs");
+    renderClients();
+    showToast("Conducteur ajouté !");
+  } catch(e){ showToast("Erreur: "+e.message); console.error(e); }
+}
+
+async function deleteClient(id) {
+  if(!confirm("Supprimer ce conducteur ?")) return;
+  try {
+    await deleteDoc(doc(db,"planning_conducteurs",id));
+    /* Retrait local immédiat */
+    conducteurs = conducteurs.filter(function(c){ return c.id !== id; });
+    cvInvalidate("planning_conducteurs");
+    renderClients();
+    showToast("Supprimé !");
+  } catch(e){ showToast("Erreur: "+e.message); console.error(e); }
+}
+
+/* ===== ATTESTATION & CONTRAT (portés depuis l'interface admin) =====
+   Le conducteur (planning_conducteurs) ne contient pas toujours tous les
+   champs (dob, adresse, inscription...). On complète avec clientsCache
+   (collection "clients") qui contient la fiche complète, via le N° Auth. */
+function fmtNum(n) { return Number(n||0).toLocaleString("fr-FR"); }
+
+function getReste(c) {
+  var p = 0;
+  if(c.avances) { for(var i = 0; i < c.avances.length; i++) p += Number(c.avances[i].montant); }
+  return Math.max(0, Number(c.prix||0) - p);
+}
+
+function getPaye(c) {
+  var p = 0;
+  if(c.avances) { for(var i = 0; i < c.avances.length; i++) p += Number(c.avances[i].montant); }
+  return p;
+}
+
+function getFullClientData(conducteur) {
+  var sk = ((conducteur && conducteur.serial) || "").toLowerCase().trim();
+  var cc = sk && clientsCache[sk] ? clientsCache[sk] : null;
+  return {
+    prenom: (cc && cc.prenom) || conducteur.prenom || "",
+    nom: (cc && cc.nom) || conducteur.nom || "",
+    serial: (cc && cc.serial) || conducteur.serial || "",
+    inscription: (cc && (cc.inscription || cc.createdAt)) || conducteur.createdAt || "",
+    dob: (cc && cc.dob) || "",
+    adresse: (cc && cc.adresse) || "",
+    cin: (cc && cc.cin) || ""
+  };
+}
+
+function getDateAr() {
+  var now = new Date();
+  var mois = ["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"];
+  return now.getDate() + " " + mois[now.getMonth()] + " " + now.getFullYear();
+}
+
+function buildDocCSS(fs) {
+  var s = "@page{size:A4 portrait;margin:18mm 15mm}";
+  s += "*{box-sizing:border-box;margin:0;padding:0}";
+  s += "body{font-family:Arial,sans-serif;direction:rtl;text-align:right;font-size:" + fs + "px;color:#000;line-height:1.9}";
+  s += ".wrap{max-width:180mm;margin:0 auto}";
+  s += ".hdr{text-align:center;border:2px solid #000;padding:10px;margin-bottom:14px}";
+  s += ".hdr h1{font-size:17px;font-weight:bold;margin-bottom:4px}";
+  s += ".hdr h2{font-size:14px;font-weight:bold}";
+  s += ".itbl{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:11px}";
+  s += ".itbl td{padding:3px 6px}";
+  s += ".sec{border:1px solid #333;padding:8px;margin-bottom:12px;border-radius:4px;font-size:11px}";
+  s += ".fld{border-bottom:1px solid #555;display:inline-block;min-width:100px;margin:0 3px}";
+  s += ".art{margin-bottom:9px;font-size:11px}";
+  s += ".atit{font-weight:bold}";
+  s += ".sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px}";
+  s += ".sigb{text-align:center;font-size:11px;padding-top:6px;height:55px;border-top:1px solid #000}";
+  s += "@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+  return s;
+}
+
+function printAttestation(id) {
+  var conducteur = null;
+  for(var i = 0; i < conducteurs.length; i++) { if(conducteurs[i].id === id) { conducteur = conducteurs[i]; break; } }
+  if(!conducteur) return;
+  var c = getFullClientData(conducteur);
+  var dateAr = getDateAr();
+  var inscDate = c.inscription || "";
+
+  var h = "";
+  h += "<!DOCTYPE html><html lang=ar><head><meta charset=UTF-8>";
+  h += "<title>شهادة نهاية التكوين</title>";
+  h += "<style>" + buildDocCSS(11) + ".wrap{zoom:0.92}.sec{padding:5px 8px;margin-bottom:8px}.itbl td{padding:2px 5px}.sig{margin-top:18px}.sigb{height:45px}" + "</style></head><body>";
+  h += "<div class=wrap>";
+
+  h += "<div class=hdr><h1>شهادة نهاية التكوين في تعليم السياقة</h1></div>";
+
+  h += "<table class=itbl>";
+  h += "<tr><td><b>العلامة التجارية :</b> سيارة التعليم أشكون</td><td><b>رقم الرخصة :</b> 4078</td></tr>";
+  h += "<tr><td><b>رقم القيد الوطني :</b> 4078</td><td><b>الضريبة المهنية :</b> 25947619</td></tr>";
+  h += "<tr><td><b>السجل التجاري :</b> 103196</td><td><b>المدينة :</b> الرباط</td></tr>";
+  h += "<tr><td colspan=2><b>العنوان :</b> 1169 مجموعة المجد حي النهضة إضافي 2</td></tr>";
+  h += "<tr><td><b>الهاتف :</b> 0537654463</td><td><b>البريد الإلكتروني :</b> achkoune@gmail.com</td></tr>";
+  h += "</table>";
+
+  h += "<div class=sec>";
+  h += "<b>الممثل القانوني للمؤسسة :</b><br>";
+  h += "الإسم الشخصي : <span class=fld>hicham</span> &nbsp; الإسم العائلي : <span class=fld>achkoune</span><br>";
+  h += "العنوان : <span class=fld>hay riad secteur 11 n f 16</span> &nbsp; الهاتف : <span class=fld>0661372227</span>";
+  h += "</div>";
+
+  h += "<p><b>أشهد أن السيد (ة) :</b> <span class=fld>" + c.prenom + " " + c.nom + "</span></p>";
+  h += "<p><b>الحامل (ة) للبطاقة الوطنية للتعريف رقم :</b> <span class=fld>" + c.serial + "</span></p>";
+  h += "<p><b>رقم تسجيل المرشح (Référence web) :</b> <span class=fld>.....................</span></p>";
+  h += "<p><b>بناء على عقد التكوين الموقع بين الطرفين بتاريخ :</b> <span class=fld>" + inscDate + "</span></p>";
+  h += "<br>";
+  h += "<p>تلقى (تلقت) بهذه المؤسسة دروسا نظرية وتطبيقية في تعليم سياقة المركبات من صنف <b>B</b> ؛ بما مجموعه <b>20</b> ساعة للتكوين النظري و <b>20</b> ساعة للتكوين التطبيقي طبقا للبرنامج الوطني لتعليم السياقة.</p>";
+  h += "<br>";
+  h += "<p><b>أشرف على التعليم النظري المدرب :</b> achkoune hicham &nbsp; <b>رقم رخصته :</b> 2550</p>";
+  h += "<p><b>أشرف على التكوين التطبيقي المدرب :</b> achkoune hicham &nbsp; <b>رقم رخصته :</b> 2550</p>";
+  h += "<br>";
+  h += "<p>كما تلقى (تلقت) تكوينه (ها) بواسطة المركبة من صنف B المسجلة تحت رقم : <span class=fld>.....................</span></p>";
+  h += "<br><p><b>في إسم المؤسسة.</b></p>";
+
+  h += "<div class=sig>";
+  h += "<div class=sigb>طابع المؤسسة وإسم وتوقيع الممثل القانوني</div>";
+  h += "<div class=sigb>إسم وتوقيع المرشح</div>";
+  h += "</div>";
+  h += "<p style=margin-top:18px;font-size:11px><b>حرر ب :</b> ........................ &nbsp;&nbsp; <b>بتاريخ :</b> " + dateAr + "</p>";
+  h += "</div></body></html>";
+
+  var w = window.open("", "_blank");
+  w.document.write(h);
+  w.document.close();
+  setTimeout(function() { w.print(); }, 600);
+}
+
+function printContrat(id) {
+  var conducteur = null;
+  for(var i = 0; i < conducteurs.length; i++) { if(conducteurs[i].id === id) { conducteur = conducteurs[i]; break; } }
+  if(!conducteur) return;
+  var c = getFullClientData(conducteur);
+  var dateAr = getDateAr();
+  var inscDate = c.inscription || "";
+  var dob = c.dob || "......................";
+  var adr = c.adresse || "......................";
+
+  var h = "";
+  h += "<!DOCTYPE html><html lang=ar><head><meta charset=UTF-8>";
+  h += "<title>عقد التكوين</title>";
+  h += "<style>" + buildDocCSS(9) + "@page{margin:12mm 12mm}.art{margin-bottom:4px;font-size:9px}.sig{margin-top:12px}.sigb{height:35px}.hdr{margin-bottom:8px;padding:6px}.hdr h1{font-size:13px}.hdr h2{font-size:11px}p{margin-bottom:2px}br{display:none}" + "</style></head><body>";
+  h += "<div class=wrap>";
+
+  h += "<div class=hdr>";
+  h += "<h1>مؤسسة تعليم السياقة أشكون</h1>";
+  h += "<h2>عقد التكوين بين المرشح والمؤسسة</h2>";
+  h += "<p>رخصة السياقة من صنف B</p>";
+  h += "</div>";
+
+  h += "<p><b>رقم :</b> <span class=fld>" + c.serial + "</span> &nbsp;&nbsp; <b>بتاريخ :</b> <span class=fld>" + inscDate + "</span></p><br>";
+
+  h += "<p>هذا العقد المبرم بين <b>أشكون هشام</b> . مؤسسة تعليم السياقة <b>أشكون</b>";
+  h += " ( رقم القيد في السجل الوطني : <b>4078</b> و رقم الضريبة المهنية : <b>25947619</b>";
+  h += " . رقم القيد في السجل التجاري : <b>103196</b> الرباط ).</p>";
+  h += "<p><b>العنوان :</b> 1169 مجموعة المجد حي النهضة 2 إضافي</p>";
+  h += "<p><b>الهاتف :</b> 0537654463 / 0661372227 &nbsp; <b>البريد الإلكتروني :</b> achkoune@gmail.com</p>";
+  h += "<br>";
+  h += "<p><b>و السيد (ة) :</b> <span class=fld>" + c.prenom + " " + c.nom + "</span>";
+  h += " &nbsp; <b>المزداد (ة) بتاريخ :</b> <span class=fld>" + dob + "</span></p>";
+  h += "<p><b>رقم ب.و.ت :</b> <span class=fld>" + c.serial + "</span></p>";
+  h += "<p><b>القاطن (ة) ب :</b> <span class=fld>" + adr + "</span></p>";
+  h += "<p><b>رقم تسجيل المرشح الممنوح من طرف الإدارة :</b> <span class=fld>.....................</span></p>";
+  h += "<br><p><b>اتفق الطرفان على ما يلي :</b></p><br>";
+
+  var arts = [
+    ["المادة 1 : موضوع العقد", "يهدف هذا العقد إلى تكوين المرشح وتمكينه من اكتساب المعارف والمهارات اللازمة لسياقة مركبة من صنف B طبقا للبرامج المحددة من طرف الإدارة. كما يحدد حقوق وواجبات كلا الطرفين مع مراعاة القوانين والأنظمة الجاري بها العمل."],
+    ["المادة 2 : مدة العقد", "يمتد هذا العقد لمدة 6 أشهر ابتداء من تاريخ توقيعه. ويمكن تمديده في حالة الاتفاق بين الطرفين لمدة لا تتعدى 3 أشهر."],
+    ["المادة 3 : إلتزامات المؤسسة", "تلتزم المؤسسة بتكوين المرشح طبقا للبرنامج الوطني لتعليم السياقة بواسطة مدرب مرخص ومركبات في ملكيتها. وتلتزم بتوفير المركبة لإجراء الاختبار التطبيقي."],
+    ["المادة 4 : التزامات المرشح", "إذا توقف المرشح عن التكوين بصفة مؤقتة أو نهائية يلتزم بإخبار المؤسسة كتابيا. في حالة التوقف لأكثر من 3 أشهر يحق للمؤسسة مطالبته بأداء مبالغ الخدمات المتبقية."],
+    ["المادة 5 : مدة التكوين", "اتفق الطرفان على تحديد عدد ساعات التكوين في 20 ساعة للتكوين النظري و 20 ساعة للتكوين التطبيقي."],
+    ["المادة 6 : تعريفة التكوين", "تحتسب التعريفة الإجمالية للتكوين على أساس تعريفة ساعة التكوين النظري والتطبيقي المحددة وفق القرارات الجاري بها العمل."],
+    ["المادة 7 : كيفيات الأداء", "تسلم للمرشح فاتورة تحدد المبالغ المدفوعة للمؤسسة مؤرخة وموقعة من طرف صاحب المؤسسة. في حالة الاتفاق بين الطرفين يمكن أداء مبلغ التكوين على أقساط."]
+  ];
+
+  for(var i = 0; i < arts.length; i++) {
+    h += "<div class=art><span class=atit>- " + arts[i][0] + " : </span>" + arts[i][1] + "</div>";
+  }
+
+  h += "<br><p style=text-align:center><b>عقد محرر في ثلاثة نظائر أصلية</b></p>";
+  h += "<p style=text-align:right;margin-top:8px;font-size:11px><b>في :</b> ........................ &nbsp;&nbsp; <b>بتاريخ :</b> " + dateAr + "</p>";
+
+  h += "<div class=sig>";
+  h += "<div class=sigb>توقيع صاحب المؤسسة أو ممثله القانوني</div>";
+  h += "<div class=sigb>توقيع المرشح أو ولي أمره مصادق عليها</div>";
+  h += "</div>";
+
+  h += "</div></body></html>";
+
+  var w = window.open("", "_blank");
+  w.document.write(h);
+  w.document.close();
+  setTimeout(function() { w.print(); }, 600);
+}
+
+/* ===== IMPRESSION FICHE (portée depuis l'interface admin) =====
+   Reconstitue un objet client complet à partir de clientsCache (collection "clients")
+   qui contient prix/avances/statut/vmed/pack, en complétant par le conducteur si besoin. */
+function getFullFicheData(conducteur) {
+  var sk = ((conducteur && conducteur.serial) || "").toLowerCase().trim();
+  var cc = sk && clientsCache[sk] ? clientsCache[sk] : null;
+  return {
+    id: (cc && cc.id) || conducteur.id,
+    prenom: (cc && cc.prenom) || conducteur.prenom || "",
+    nom: (cc && cc.nom) || conducteur.nom || "",
+    serial: (cc && cc.serial) || conducteur.serial || "",
+    createdAt: (cc && (cc.createdAt || cc.inscription)) || conducteur.createdAt || "",
+    dob: (cc && cc.dob) || "",
+    adresse: (cc && cc.adresse) || "",
+    tel: (cc && cc.tel) || conducteur.tel || "",
+    prix: Number((cc && cc.prix) || 0),
+    avances: (cc && cc.avances) || [],
+    statut: (cc && cc.statut) || "",
+    vmed: !!(cc && cc.vmed),
+    pack: (cc && cc.pack) || conducteur.pack || "platinum"
+  };
+}
+
+function printFiche(id) {
+  var conducteur = null;
+  for(var i = 0; i < conducteurs.length; i++) { if(conducteurs[i].id === id) { conducteur = conducteurs[i]; break; } }
+  if(!conducteur) return;
+  var c = getFullFicheData(conducteur);
+  var py = getPaye(c);
+  var re = getReste(c);
+  var pct = c.prix > 0 ? Math.min(100, Math.round(py / c.prix * 100)) : 0;
+  var stLabel = "En cours";
+  if(c.statut === "reussi") stLabel = "Reussi";
+  if(c.statut === "echoue") stLabel = "Echoue";
+  if(c.statut === "abandonne") stLabel = "Abandonne";
+  var stColor = "#1e40af"; var stBg = "#dbeafe";
+  if(c.statut === "reussi") { stColor = "#065f46"; stBg = "#d1fae5"; }
+  if(c.statut === "echoue") { stColor = "#991b1b"; stBg = "#fee2e2"; }
+  if(c.statut === "abandonne") { stColor = "#374151"; stBg = "#f3f4f6"; }
+  var avRows = "";
+  if(c.avances && c.avances.length > 0) {
+    for(var i = 0; i < c.avances.length; i++) {
+      avRows += "<tr><td class='td'>" + c.avances[i].date + "</td><td class='td' style='text-align:right;color:#10b981;font-weight:700'>" + fmtNum(c.avances[i].montant) + " DH</td></tr>";
+    }
+  } else {
+    avRows = "<tr><td colspan='2' class='td' style='color:#aaa;text-align:center'>Aucune avance</td></tr>";
+  }
+  var vmedTxt = c.vmed ? "Visite med. incluse" : "Visite med. non incluse";
+  var vmedClr = c.vmed ? "#5b21b6" : "#991b1b";
+  var vmedBg2 = c.vmed ? "#ede9fe" : "#fee2e2";
+  var ficheMaxS = packMax(c.pack || "platinum");
+  if(ficheMaxS < 0) ficheMaxS = 20;
+  var conduiteRows = "";
+  var codeRows = "";
+  for(var s = 1; s <= ficheMaxS; s++) {
+    var rbg = s % 2 === 0 ? "#f8faff" : "#fff";
+    conduiteRows += "<tr style='background:" + rbg + "'><td style='width:16px;text-align:center;font-weight:700;color:#1e3a8a;padding:2px;border:1px solid #dde;font-size:8px'>" + s + "</td><td style='padding:2px 3px;border:1px solid #dde;width:38px'></td><td style='padding:2px 3px;border:1px solid #dde;'></td></tr>";
+    codeRows += "<tr style='background:" + rbg + "'><td style='width:16px;text-align:center;font-weight:700;color:#f97316;padding:2px;border:1px solid #dde;font-size:8px'>" + s + "</td><td style='padding:2px 3px;border:1px solid #dde;width:38px'></td><td style='padding:2px 3px;border:1px solid #dde;'></td></tr>";
+  }
+  var css = "";
+  css += "@page{size:120mm 210mm portrait;margin:6mm 5mm}";
+  css += "*{box-sizing:border-box;margin:0;padding:0}";
+  css += "html,body{font-family:Arial,sans-serif;font-size:14px;color:#1e293b;background:white}";
+  css += ".page{width:110mm;margin:0 auto;page-break-after:always}";
+  css += ".page:last-child{page-break-after:auto}";
+  css += ".hdr{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;padding:6px 9px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}";
+  css += ".school{font-size:13px;font-weight:900}";
+  css += ".sub{font-size:7px;opacity:0.85;margin-top:1px}";
+  css += ".pill{background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:20px;font-size:8px;font-weight:700}";
+  css += ".cname{font-size:12px;font-weight:900;color:#1e3a8a;margin-top:1px}";
+  css += ".badges{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 5px}";
+  css += ".badge{padding:2px 8px;border-radius:20px;font-size:8px;font-weight:700}";
+  css += ".stitle{font-size:7px;font-weight:700;text-transform:uppercase;color:#64748b;border-left:2px solid #f97316;padding-left:4px;margin:5px 0 3px}";
+  css += ".g2{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:3px}";
+  css += ".field{background:#f8faff;border-radius:4px;padding:3px 6px}";
+  css += ".flbl{font-size:6.5px;color:#64748b;font-weight:700;text-transform:uppercase}";
+  css += ".fval{font-size:8.5px;font-weight:600}";
+  css += ".paybox{background:linear-gradient(135deg,#f0f4ff,#fff7ed);border:1px solid #e2e8f0;border-radius:5px;padding:5px 7px}";
+  css += ".prow{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #eef;font-size:8.5px}";
+  css += ".prow:last-child{border-bottom:none}";
+  css += ".pbar{height:5px;background:#e2e8f0;border-radius:5px;overflow:hidden;margin:3px 0 1px}";
+  css += ".pfill{height:100%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:5px}";
+  css += ".pct{text-align:center;font-size:7px;color:#64748b}";
+  css += "table{width:100%;border-collapse:collapse}";
+  css += ".th{padding:3px 5px;font-size:7.5px;text-align:left;color:white}";
+  css += ".td{padding:3px 5px;border-bottom:1px solid #eef;font-size:8px}";
+  css += ".sig2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}";
+  css += ".sig{border:1px solid #e2e8f0;border-radius:4px;padding:3px 6px;height:20px}";
+  css += ".siglbl{font-size:6.5px;color:#94a3b8;font-weight:700;text-transform:uppercase}";
+  css += ".footer{text-align:center;font-size:7px;color:#94a3b8;border-top:1px solid #eee;padding-top:3px;margin-top:5px}";
+  css += ".sgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}";
+  css += ".ctitle{text-align:center;font-size:9px;font-weight:900;padding:4px;border-radius:5px;color:white;margin-bottom:3px}";
+  css += "@media print{html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+  var html = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Fiche</title><style>" + css + "</style></head><body>";
+  html += "<div class='page'>";
+  html += "<div class='hdr'><div><div class='school'>AchkounE</div><div class='sub'>Auto-Ecole | 06 61 37 22 27</div></div><div style='text-align:right'><div class='pill'>N " + c.serial + "</div><div style='font-size:7px;opacity:0.8;margin-top:2px'>" + c.createdAt + "</div></div></div>";
+  html += "<div class='cname'>" + c.prenom + " " + c.nom + "</div>";
+  html += "<div class='badges'><span class='badge' style='background:" + stBg + ";color:" + stColor + "'>" + stLabel + "</span><span class='badge' style='background:" + vmedBg2 + ";color:" + vmedClr + "'>" + vmedTxt + "</span></div>";
+  html += "<div class='stitle'>Informations</div>";
+  html += "<div class='g2'><div class='field'><div class='flbl'>Date naissance</div><div class='fval'>" + (c.dob || "-") + "</div></div><div class='field'><div class='flbl'>Telephone</div><div class='fval'>" + c.tel + "</div></div><div class='field' style='grid-column:1/-1'><div class='flbl'>Adresse</div><div class='fval'>" + (c.adresse || "-") + "</div></div></div>";
+  html += "<div class='stitle'>Paiement</div>";
+  html += "<div class='paybox'><div class='prow'><span>Prix total</span><span style='font-weight:900;font-size:11px;color:var(--blue)'>" + fmtNum(c.prix) + " DH</span></div><div class='prow'><span>Total paye</span><span style='font-weight:700;color:#10b981'>" + fmtNum(py) + " DH</span></div><div class='pbar'><div class='pfill' style='width:" + pct + "%'></div></div><div class='pct'>" + pct + "% paye</div><div class='prow'><span>Reste a payer</span><span style='font-weight:900;font-size:11px;color:#ef4444'>" + fmtNum(re) + " DH</span></div></div>";
+  html += "<div class='stitle'>Avances</div><table><tr><th class='th' style='background:var(--blue)'>Date</th><th class='th' style='background:var(--blue);text-align:right'>Montant</th></tr>" + avRows + "</table>";
+  html += "<div class='stitle'>Paiements a completer</div><table><tr><th class='th' style='background:#475569;width:25%'>Date</th><th class='th' style='background:#475569;width:22%;text-align:right'>Montant</th><th class='th' style='background:#475569;width:22%;text-align:right'>Reste</th><th class='th' style='background:#475569;width:31%;text-align:center'>Signature</th></tr>";
+  for(var r = 0; r < 5; r++) {
+    var bg2 = r % 2 === 0 ? "#f8faff" : "white";
+    html += "<tr style='background:" + bg2 + "'><td class='td' style='height:16px'></td><td class='td'></td><td class='td'></td><td class='td'></td></tr>";
+  }
+  html += "</table>";
+  html += "<div class='sig2'><div class='sig'><div class='siglbl'>Signature client</div></div><div class='sig'><div class='siglbl'>Signature auto-ecole</div></div></div>";
+  var baseUrl = "https://ghosteam01.github.io/Achkoune/";
+  var clientUrl = baseUrl + "?client=" + c.id;
+  var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=" + encodeURIComponent(clientUrl);
+  html += "<div style='display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;border-top:1px solid #eee;padding-top:5px'>";
+  html += "<div class='footer' style='border:none;padding:0;text-align:left'>AchkounE | 06 61 37 22 27<br>" + today() + "</div>";
+  html += "<div style='text-align:center'>";
+  html += "<img src='" + qrUrl + "' width='70' height='70' style='display:block;border:2px solid #e2e8f0;border-radius:6px;'/>";
+  html += "<div style='font-size:6px;color:#94a3b8;margin-top:2px'>Scanner pour voir la fiche</div>";
+  html += "</div></div>";
+  html += "</div>";
+  html += "<div class='page'>";
+  html += "<div class='hdr'><div><div class='school'>AchkounE</div><div class='sub'>" + c.prenom + " " + c.nom + " | N " + c.serial + "</div></div><div style='font-size:8px;opacity:0.85'>Suivi des seances</div></div>";
+  html += "<div class='sgrid'>";
+  html += "<div><div class='ctitle' style='background:var(--blue)'>Conduite</div><table style='width:100%;border-collapse:collapse;font-size:7.5px'><tr><th style='background:var(--blue);color:white;padding:2px;text-align:center;width:14px'>N</th><th style='background:var(--blue);color:white;padding:2px;text-align:left'>Date</th><th style='background:var(--blue);color:white;padding:2px;text-align:center'>Signature</th></tr>" + conduiteRows + "</table></div>";
+  html += "<div><div class='ctitle' style='background:#f97316'>Code</div><table style='width:100%;border-collapse:collapse;font-size:7.5px'><tr><th style='background:#f97316;color:white;padding:2px;text-align:center;width:14px'>N</th><th style='background:#f97316;color:white;padding:2px;text-align:left'>Date</th><th style='background:#f97316;color:white;padding:2px;text-align:center'>Signature</th></tr>" + codeRows + "</table></div>";
+  html += "</div>";
+  html += "<div class='footer' style='margin-top:5px'>AchkounE | " + c.prenom + " " + c.nom + "</div>";
+  html += "</div>";
+  html += "</body></html>";
+  var w = window.open("", "_blank");
+  w.document.write(html);
+  w.document.close();
+  setTimeout(function() { w.print(); }, 600);
+}
+
+/* ===== MODIFIER LE PACK D'UN CONDUCTEUR ===== */
+window.openEditPack = function(id, cdata) {
+  var nomAff = (cdata.prenom ? cdata.prenom + " " + cdata.nom : cdata.nom) || "";
+  var qi = quotaInfo(cdata);
+  var packKey = (cdata.pack || "").toLowerCase();
+  var p = PACKS_CONFIG[packKey];
+  var h = "<h2 style=\"font-size:15px;font-weight:800;margin-bottom:6px\">Modifier le Pack</h2>";
+  h += "<div style=\"font-size:13px;font-weight:700;color:var(--blue);margin-bottom:4px;\">"+escHtml(nomAff)+"</div>";
+  if(cdata.serial) h += "<div style=\"font-size:11px;color:var(--gray);margin-bottom:10px;\">N° Auth : "+escHtml(cdata.serial)+"</div>";
+  /* Pack actuel avec badge coloré */
+  if(p) {
+    h += "<div style=\"margin-bottom:12px;\">"+packBadgeHtml(packKey)+"</div>";
+  }
+  /* Stat consommation */
+  h += "<div class=\"pack-info-box\" style=\"margin-bottom:12px\">";
+  h += "<div style=\"font-weight:700;font-size:12px;color:var(--blue);margin-bottom:4px;\">Consommation actuelle</div>";
+  if(qi.max > 0) {
+    var fillColor = qi.bloque ? "#ef4444" : (qi.cls==="warn" ? "#f97316" : "#10b981");
+    h += "<div style=\"font-size:18px;font-weight:900;color:"+fillColor+"\">"+qi.count+" / "+qi.max+" <span style=\"font-size:12px;font-weight:600;color:var(--gray);\">séances</span></div>";
+    h += "<div class=\"quota-bar-wrap\" style=\"margin-top:8px;\"><div class=\"quota-bar quota-"+qi.cls+"\" style=\"width:"+qi.pct+"%\"></div></div>";
+    if(qi.bloque) h += "<div style=\"font-size:11px;font-weight:800;color:#991b1b;margin-top:6px;\">⛔ Quota atteint — l'ajout de séances est bloqué</div>";
+    else h += "<div style=\"font-size:11px;color:var(--gray);margin-top:4px;\">"+qi.restant+" séance(s) restante(s)</div>";
+  } else {
+    h += "<div style=\"font-size:15px;font-weight:900;color:var(--green);\">"+qi.count+" séances</div>";
+    h += "<div style=\"font-size:11px;color:var(--gray);margin-top:2px;\">Aucun pack attribué — pas de limite</div>";
+  }
+  h += "</div>";
+  h += "<div class=\"fg\">";
+  h += "<div><label>Pack de formation</label><select id=\"ep-pack\">";
+  h += "<option value=\"\""+((!cdata.pack)?" selected":"")+">— Aucun pack —</option>";
+  var pks = Object.keys(PACKS_CONFIG);
+  for(var pk=0;pk<pks.length;pk++){
+    var pkData = PACKS_CONFIG[pks[pk]];
+    var selected = (cdata.pack||"").toLowerCase() === pks[pk] ? " selected" : "";
+    h += "<option value=\""+escHtml(pks[pk])+"\""+selected+">"+pkData.icon+" "+escHtml(pkData.label)+" ("+pkData.max+" séances)</option>";
+  }
+  h += "</select></div>";
+  h += "<div style=\"display:flex;gap:8px;margin-top:4px\">";
+  h += "<button class=\"btn btn-blue\" style=\"flex:1\" id=\"save-pack-btn\">Enregistrer</button>";
+  h += "<button class=\"btn btn-gray\" style=\"flex:1\" onclick=\"closeM()\">Annuler</button>";
+  h += "</div></div>";
+  document.getElementById("mcontent").innerHTML = h;
+  document.getElementById("mbg").className = "modal-bg on";
+  var btn = document.getElementById("save-pack-btn");
+  if(btn) btn.onclick = async function(){
+    var newPack = document.getElementById("ep-pack").value;
+    try {
+      /* Mettre à jour dans planning_conducteurs */
+      await setDoc(doc(db,"planning_conducteurs",id), { pack: newPack || "" }, { merge: true });
+      /* Si le conducteur a un serial, mettre à jour aussi dans clients pour cohérence */
+      if(cdata.serial) {
+        var serialKey = (cdata.serial || "").trim();
+        try {
+          var q2 = query(collection(db,"clients"), where("serial","==",serialKey));
+          var snap2 = await getDocs(q2);
+          if(!snap2.empty) {
+            var updates = [];
+            snap2.forEach(function(docSnap){
+              updates.push(setDoc(doc(db,"clients",docSnap.id), { pack: newPack || "" }, { merge: true }));
+            });
+            await Promise.all(updates);
+          }
+        } catch(e2) { console.warn("Mise à jour clients ignorée:", e2.message); }
+      }
+      cvInvalidate("planning_conducteurs"); cvInvalidate("clients");
+      /* Mise à jour locale immédiate dans conducteurs[] */
+      for(var ki=0;ki<conducteurs.length;ki++){
+        if(conducteurs[ki].id===id){ conducteurs[ki].pack = newPack || ""; break; }
+      }
+      closeM();
+      renderClients();
+      showToast("✅ Pack mis à jour !");
+    } catch(e){ showToast("Erreur: "+e.message); }
+  };
+};
+
+/* ===== IMPORT JSON SAUVEGARDE ===== */
+function setupImport() {
+  var btn  = document.getElementById("import-btn");
+  var file = document.getElementById("import-file");
+  if(!btn||!file) return;
+
+  btn.onclick = function(){ file.click(); };
+
+  file.onchange = function(e) {
+    var f = e.target.files[0];
+    if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        var data = JSON.parse(ev.target.result);
+        /* Chercher le tableau clients — l'app principale utilise la clé "clients"
+           mais on accepte aussi un tableau directement */
+        var liste = null;
+        if(Array.isArray(data))              liste = data;
+        else if(Array.isArray(data.clients)) liste = data.clients;
+        else if(Array.isArray(data.eleves))  liste = data.eleves;
+        else {
+          /* cherche la première clé qui contient un tableau */
+          var keys = Object.keys(data);
+          for(var k=0;k<keys.length;k++){
+            if(Array.isArray(data[keys[k]])){ liste = data[keys[k]]; break; }
+          }
+        }
+        if(!liste || liste.length===0){
+          showToast("Aucun client trouvé dans ce fichier"); return;
+        }
+        doImport(liste);
+      } catch(err) {
+        showToast("Fichier JSON invalide");
+        console.error(err);
+      }
+    };
+    reader.readAsText(f);
+    /* Reset input pour pouvoir réimporter le même fichier */
+    file.value = "";
+  };
+}
+
+async function doImport(liste) {
+  showToast("Import en cours...");
+
+  /* Index des téléphones déjà dans Firestore (déduplication) */
+  var telsExistants = {};
+  for(var i=0;i<conducteurs.length;i++){
+    var t = (conducteurs[i].tel||"").replace(/\s/g,"");
+    if(t) telsExistants[t] = true;
+  }
+
+  var ajoutes  = 0;
+  var ignores  = 0;  /* doublon ou statut non valide */
+  var erreurs  = 0;
+
+  for(var j=0;j<liste.length;j++){
+    var c = liste[j];
+
+    /* Filtrer uniquement les candidats en cours de formation */
+    var statut = (c.statut || "").toString().trim().toLowerCase();
+    if(statut !== "en-cours") { ignores++; continue; }
+
+    /* Nom complet = prenom + nom */
+    var prenom = (c.prenom || "").toString().trim();
+    var nomFam = (c.nom    || "").toString().trim();
+    var nomComplet = (prenom + " " + nomFam).trim();
+    if(!nomComplet) { ignores++; continue; }
+
+    /* Numéro d'authentification (serial) */
+    var serial = (c.serial || "").toString().trim();
+
+    /* Téléphone */
+    var tel = (c.tel || "").toString().replace(/\s/g,"").trim();
+
+    /* Déduplication par téléphone */
+    if(tel && telsExistants[tel]) { ignores++; continue; }
+
+    try {
+      await addDoc(collection(db,"planning_conducteurs"),{
+        nom:    nomComplet,
+        serial: serial,
+        tel:    tel,
+        pack:   (c.pack || "").toString().trim() || "",
+        createdAt: today()
+      });
+      if(tel) telsExistants[tel] = true;
+      ajoutes++;
+    } catch(e) {
+      console.error("Erreur import:", e);
+      erreurs++;
+    }
+  }
+
+  var msg = ajoutes+" candidat(s) en cours importé(s)";
+  if(ignores>0) msg += ", "+ignores+" ignoré(s)";
+  if(erreurs>0) msg += ", "+erreurs+" erreur(s)";
+  showToast("Import : "+msg);
+
+  /* Recharger conducteurs[] depuis Firestore pour refléter l'import dans l'UI */
+  if(ajoutes > 0) {
+    cvInvalidate("planning_conducteurs");
+    await fbFetchConducteurs(null);
+    renderClients();
+  }
+}
+
+/* ===== PAGE PARAMÈTRES — GESTION DES PINS ===== */
+function setupParamsPage() {
+  var btnAdmin     = document.getElementById("save-admin-pin-btn");
+  var btnMoniteur  = document.getElementById("save-moniteur-pin-btn");
+  if(!btnAdmin||!btnMoniteur) return;
+
+  btnAdmin.onclick = async function() {
+    var oldPin = document.getElementById("p-admin-old").value.trim();
+    var newPin = document.getElementById("p-admin-new").value.trim();
+    if(oldPin !== PIN_ADMIN){ showToast("Code actuel incorrect"); return; }
+    if(newPin.length !== 4 || isNaN(newPin)){ showToast("Le nouveau PIN doit avoir 4 chiffres"); return; }
+    try {
+      await setDoc(doc(db,"config","pins"),{ admin:newPin },{ merge:true });
+      PIN_ADMIN = newPin;
+      document.getElementById("p-admin-old").value = "";
+      document.getElementById("p-admin-new").value = "";
+      showToast("PIN Admin mis à jour !");
+    } catch(e){ showToast("Erreur: "+e.message); }
+  };
+
+  btnMoniteur.onclick = async function() {
+    var newPin = document.getElementById("p-moniteur-new").value.trim();
+    if(newPin.length !== 4 || isNaN(newPin)){ showToast("Le PIN doit avoir 4 chiffres"); return; }
+    try {
+      await setDoc(doc(db,"config","pins"),{ moniteur:newPin },{ merge:true });
+      PIN_MONITEUR = newPin;
+      document.getElementById("p-moniteur-new").value = "";
+      showToast("PIN Moniteur mis à jour !");
+    } catch(e){ showToast("Erreur: "+e.message); }
+  };
+
+  var btnBureau = document.getElementById("save-bureau-pin-btn");
+  if(btnBureau) btnBureau.onclick = async function() {
+    var newPin = document.getElementById("p-bureau-new").value.trim();
+    if(newPin.length !== 4 || isNaN(newPin)){ showToast("Le PIN doit avoir 4 chiffres"); return; }
+    if(newPin === PIN_ADMIN || newPin === PIN_MONITEUR){ showToast("Ce PIN est déjà utilisé par un autre accès"); return; }
+    try {
+      await setDoc(doc(db,"config","pins"),{ bureau:newPin },{ merge:true });
+      PIN_BUREAU = newPin;
+      document.getElementById("p-bureau-new").value = "";
+      showToast("PIN Bureau mis à jour !");
+    } catch(e){ showToast("Erreur: "+e.message); }
+  };
+
+  /* Pré-remplir et câbler le formulaire "Nettoyage voiture" */
+  var netJour    = document.getElementById("p-net-jour");
+  var netHeure   = document.getElementById("p-net-heure");
+  var netDuree   = document.getElementById("p-net-duree");
+  var netVoiture = document.getElementById("p-net-voiture");
+  var netActif   = document.getElementById("p-net-actif");
+  var btnNet     = document.getElementById("save-nettoyage-btn");
+  if(netJour && netHeure && netDuree && netVoiture && netActif && btnNet) {
+    netJour.value    = NETTOYAGE_CONFIG.jour;
+    netHeure.value   = NETTOYAGE_CONFIG.heure;
+    netDuree.value   = NETTOYAGE_CONFIG.duree;
+    netVoiture.value = NETTOYAGE_CONFIG.voiture;
+    netActif.checked = !!NETTOYAGE_CONFIG.actif;
+    btnNet.onclick = async function(){
+      var jour    = netJour.value;
+      var heure   = netHeure.value;
+      var duree   = parseInt(netDuree.value, 10) || 60;
+      var voiture = netVoiture.value;
+      var actif   = netActif.checked;
+      if(!heure){ showToast("Renseignez une heure"); return; }
+      try {
+        await setDoc(doc(db,"config","nettoyage"), { jour:jour, heure:heure, duree:duree, voiture:voiture, actif:actif });
+        NETTOYAGE_CONFIG.jour = jour; NETTOYAGE_CONFIG.heure = heure; NETTOYAGE_CONFIG.duree = duree;
+        NETTOYAGE_CONFIG.voiture = voiture; NETTOYAGE_CONFIG.actif = actif;
+        showToast("✅ Réglages nettoyage enregistrés !");
+        await ensureNettoyageBlock();
+        renderPlanning();
+      } catch(e){ showToast("Erreur: "+e.message); }
+    };
+  }
+
+  var btnDelAll = document.getElementById("delete-all-conducteurs-btn");
+  if(btnDelAll) btnDelAll.onclick = async function() {
+    if(!confirm("⚠️ Supprimer TOUS les conducteurs ?\n\nCette action est irréversible.")) return;
+    if(!confirm("Dernière confirmation : êtes-vous sûr de vouloir vider toute la liste des conducteurs ?")) return;
+    showToast("Suppression en cours...");
+    try {
+      var snap = await getDocs(collection(db,"planning_conducteurs"));
+      var dels = [];
+      snap.forEach(function(d){ dels.push(deleteDoc(doc(db,"planning_conducteurs",d.id))); });
+      await Promise.all(dels);
+      conducteurs = [];
+      cvInvalidate("planning_conducteurs");
+      renderClients();
+      showToast("✅ " + dels.length + " conducteur(s) supprimé(s)");
+    } catch(e){ showToast("Erreur: "+e.message); console.error(e); }
+  };
+}
+
+/* ===== UI HELPERS ===== */
+window.showTab = function(tab, btn) {
+  document.querySelectorAll(".page").forEach(function(p){ p.className="page"; });
+  document.querySelectorAll(".tab-btn").forEach(function(b){ b.className="tab-btn"; });
+  document.getElementById("page-"+tab).className = "page on";
+  if(btn) btn.className = "tab-btn on";
+  if(tab==="planning") renderPlanning();
+  if(tab==="clients")  renderClients();
+  if(tab==="dossiers") renderExamFollowup();
+};
+window.closeM    = function() { document.getElementById("mbg").className="modal-bg"; };
+window.closeMif  = function(e){ if(e.target===document.getElementById("mbg")) closeM(); };
+window.showToast = function(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast on";
+  setTimeout(function(){ t.className="toast"; }, 2800);
+};
+
+function escHtml(str) {
+  return (str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ===== INIT ===== */
+/* startListeners() est appelé UNE SEULE FOIS ici.
+   enterApp() ne le rappelle plus — les listeners sont déjà actifs. */
+planDate = new Date(planDate.getFullYear(), planDate.getMonth(), planDate.getDate());
+calStart = new Date(planDate.getFullYear(), planDate.getMonth(), planDate.getDate());
+startListeners();
+
+</script>
+</body>
+</html>
